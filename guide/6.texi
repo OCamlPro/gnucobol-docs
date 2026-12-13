@@ -902,7 +902,7 @@ ENVIRONMENT DIVISION.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 A   CONSTANT 2.
-01 B   CONSTANT ( (3 + 4 / 2) * A). *> value = 10 
+01 B   CONSTANT ( (3 + 4 / 2) * A). *> value = 10
 01 CON CONSTANT (A ** B).           *> value = 1024
 01 MYDATA PIC X(CON).
 PROCEDURE DIVISION.
@@ -1079,7 +1079,7 @@ Constants defined in this way become undefined once an @code{END PROGRAM} or @co
 NEXT gives the integer value representing the offset at which the next byte of storage that follows the previous data declaration.
 
 @smallexample
-Following a couple of sample programs: 
+Following a couple of sample programs:
 
 ID DIVISION.
 PROGRAM-ID. TEST78.
@@ -1249,13 +1249,13 @@ Executing the statement @code{SET @var{condition-name-1} TO FALSE} will cause @v
 * VALUE.
 
 @end menu
-Following table lists all the CLAUSES permitted in which SECTIONS of DATA DIVISION. 
+Following table lists all the CLAUSES permitted in which SECTIONS of DATA DIVISION.
 
 @smallexample
 +----------------------------------+-------------------------------------------------+
-| DATA                             | FILE    WORKING LOCAL   LINKAGE REPORT  SCREEN  | 
+| DATA                             | FILE    WORKING LOCAL   LINKAGE REPORT  SCREEN  |
 | DESCRIPTION                      | SECTION STORAGE STORAGE SECTION SECTION SECTION |
-| CLAUSES                          |         SECTION SECTION                         |  
+| CLAUSES                          |         SECTION SECTION                         |
 +----------------------------------+-------------------------------------------------+
 | 01. ANY LENGTH|NUMERIC           |                            X                    |
 | 02. AUTO|AUTO-SKIP|AUTOTERMINATE |                                            X    |
@@ -1317,8 +1317,8 @@ Following table lists all the CLAUSES permitted in which SECTIONS of DATA DIVISI
 This syntax is valid in the following sections:
 @code{LINKAGE}
 
-Data items declared with the @code{ANY LENGTH} or @code{ANY NUMERIC} attribute have no fixed compile-time length.  
-Such items may only be defined in the linkage section of a subprogram as they may only serve as subroutine argument descriptions.  
+Data items declared with the @code{ANY LENGTH} or @code{ANY NUMERIC} attribute have no fixed compile-time length.
+Such items may only be defined in the linkage section of a subprogram as they may only serve as subroutine argument descriptions.
 
 @code{ANY LENGTH} items must have a @syntaxref{PICTURE} clause that specifies exactly one A, X, U or 1 symbol.
 
@@ -1329,8 +1329,8 @@ Such items may only be defined in the linkage section of a subprogram as they ma
 @item
 The @code{ANY LENGTH} clause is COBOL ISO Standard, the @code{ANY NUMERIC} clause is a GnuCOBOL extension.
 @item
-The @code{ANY LENGTH} or @code{ANY NUMERIC} and @syntaxref{BASED} clauses cannot be used together in the same data item description. 
-The @code{ANY LENGTH} or @code{ANY NUMERIC} clause specifies that the length of the data item will be determined at runtime, 
+The @code{ANY LENGTH} or @code{ANY NUMERIC} and @syntaxref{BASED} clauses cannot be used together in the same data item description.
+The @code{ANY LENGTH} or @code{ANY NUMERIC} clause specifies that the length of the data item will be determined at runtime,
 the type is determined (and someday checked with EC-PROGRAM-ARGS) by the picture symbol.
 @item
 They are determined by checking the caller's definition, which therefore MUST be either a GnuCOBOL module or a C program that uses api functions to create COBOL fields.
@@ -1780,24 +1780,24 @@ This syntax is valid in the following sections:
 @code{SCREEN}
 
 This clause can only be used on screen fields that accept user input (those that have the USING clause or the TO clause).
-It forces the runtime to re-initialize that specific screen field to its defined @code{VALUE} 
+It forces the runtime to re-initialize that specific screen field to its defined @code{VALUE}
 (or empty if no value is set) every time the @code{DISPLAY} statement is executed.
-This ensures that the screen field does not retain data from a previous @code{ACCEPT} operation, 
+This ensures that the screen field does not retain data from a previous @code{ACCEPT} operation,
 which is critical when reusing forms or displaying the same screen section multiple times within a program.
 
 @enumerate
 @item
 The @code{INITIAL} clause guarantees that a field displays its initial value, not the last accepted value, whenever @code{DISPLAY} is executed.
 @item
-When @code{DISPLAY} acts on an item with the @code{INITIAL} clause, GnuCOBOL ignores any data currently in the associated WORKING-STORAGE SECTION data item 
+When @code{DISPLAY} acts on an item with the @code{INITIAL} clause, GnuCOBOL ignores any data currently in the associated WORKING-STORAGE SECTION data item
 and uses the @code{VALUE} clause defined within the SCREEN SECTION definition.
-The @code{INITIAL} clause is typically used in conjunction with the @code{VALUE} clause in the SCREEN SECTION 
+The @code{INITIAL} clause is typically used in conjunction with the @code{VALUE} clause in the SCREEN SECTION
 (which defines the default, literal value)
 @item
-When a screen item with the @code{INITIAL} phrase is displayed, 
+When a screen item with the @code{INITIAL} phrase is displayed,
 GnuCOBOL ignores any data currently in the associated data item and uses the @code{VALUE} clause from the SCREEN SECTION definition.
 @item
-This clause is essential for applications that toggle between different input forms, 
+This clause is essential for applications that toggle between different input forms,
 ensuring that a user sees a "clean" form every time a specific @code{DISPLAY} statement is executed.
 @end enumerate
 
@@ -1817,11 +1817,11 @@ SCREEN SECTION.
    03                        LINE  4 COL 1  VALUE "Name1.....: ".
    03 ENTRY-NAME1 PIC X(10), LINE  4 COL 20 USING CUSTOMER-NAME1  INITIAL.
    03                        LINE  6 COL 1  VALUE "Name2.....: ".
-   03 ENTRY-NAME2 PIC X(10), LINE  6 COL 20 USING CUSTOMER-NAME2  INITIAL 'ENTRY02'. 
+   03 ENTRY-NAME2 PIC X(10), LINE  6 COL 20 USING CUSTOMER-NAME2  INITIAL 'ENTRY02'.
    03                        LINE  8 COL 1  VALUE "Name3.....: ".
-   03 ENTRY-NAME3 PIC X(10), LINE  8 COL 20 USING CUSTOMER-NAME3  INITIAL VALUE 'ENTRY03'.  
+   03 ENTRY-NAME3 PIC X(10), LINE  8 COL 20 USING CUSTOMER-NAME3  INITIAL VALUE 'ENTRY03'.
    03                        LINE 10 COL 1  VALUE "Name3.....: ".
-   03 ENTRY-NAME4 PIC X(10), LINE 10 COL 20 USING CUSTOMER-NAME4  INITIAL.  
+   03 ENTRY-NAME4 PIC X(10), LINE 10 COL 20 USING CUSTOMER-NAME4  INITIAL.
 PROCEDURE DIVISION.
 ACCEPT CUSTOMER-SCREEN
 STOP RUN.
@@ -2136,7 +2136,7 @@ The COBOL standard says that the @code{OCCURS} clause cannot be specified in a d
 GnuCOBOL supports, as a extension available in several compilers, the @code{OCCURS} clause at levels 01 and 77. Depending on -std, this may be downgraded to a warning or be without a diagnostic. Example, -std=ibm-strict and -std=cobol2002.
 
 @item
-Format 4 OCCURS (SCREEN SECTION). 
+Format 4 OCCURS (SCREEN SECTION).
 
 Have that as pending: the compiler supports that, but the runtime does not handle it yet.
 
@@ -2218,14 +2218,14 @@ A picture clause may only be specified on an elementary item.
 A @var{picture-string} is a sequence of the special symbols @samp{$}, @samp{*}, @samp{+}, @samp{,}, @samp{-}, @samp{.}, @samp{/}, @samp{0} (zero), @samp{1}, @samp{9}, @samp{A}, @samp{B}, @code{CR}, @code{DB}, @samp{N}, @samp{U}, @samp{S}, @samp{V}, @samp{P}, @samp{X} and @samp{Z}.
 
 @item
-In general, each picture symbol represents either a single character in storage or a single decimal digit.  
+In general, each picture symbol represents either a single character in storage or a single decimal digit.
 There are a few exceptions, and they will be discussed as needed.
 
 @item
-When a @var{picture-string} contains a repeated sequence of symbols --- @code{PIC 9999/99/99} --- for example, 
-the repetition can be specified using a parenthetic repeat count, as in @code{PIC 9(4)/9(2)/9(2)}.  
-Other examples are: @code{PIC Z(8)9} same as @code{PIC ZZZZZZZZ9}, @code{PIC +(8)9} same as @code{PIC ++++++++9}. 
-Using repeat counts is optional and their use (or not) is entirely at the discretion of the programmer.  
+When a @var{picture-string} contains a repeated sequence of symbols --- @code{PIC 9999/99/99} --- for example,
+the repetition can be specified using a parenthetic repeat count, as in @code{PIC 9(4)/9(2)/9(2)}.
+Other examples are: @code{PIC Z(8)9} same as @code{PIC ZZZZZZZZ9}, @code{PIC +(8)9} same as @code{PIC ++++++++9}.
+Using repeat counts is optional and their use (or not) is entirely at the discretion of the programmer.
 Many programmers use repetition for small sequences as @code{PIC XXX} and repeat counts for larger ones as @code{PIC 9(6)}.
 
 @item
@@ -2242,14 +2242,14 @@ Defines storage reserved for a single numeric digit character (@samp{0}-@samp{9}
 
 @item @samp{N}
 Defines storage reserved for a single character in the computer's
-@define{National Character set}.  
+@define{National Character set}.
 It is similar to alphanumeric, but using an extended character set, e.g. UTF-8.
 Support for national character sets in GnuCOBOL is currently only partially implemented, and the compile- and run-time effect of using the @samp{N} picture symbol is the same as if @code{X(2)} had been coded, with the additional effect that such a field will qualify as a @code{NATIONAL} or @code{NATIONAL-EDITED} field on an @syntaxref{INITIALIZE} statement.
 
 @item @samp{U}
 @code{PIC U} from the upcoming ISO COBOL 2027 standard is used for UTF-8 support, a single U may have more than one byte (for example Umlauts, Emoji, Kanji, ...).
 The two ways to define items: @code{PIC U(n)} = up to N UTF-8 characters (GnuCOBOL always reserves n*4 bytes) or @code{PIC U BYTE-LENGTH m} = exactly m bytes, up to m UTF-8 characters, but may contain less.
-While already usable for different things in GnuCOBOL, the support in the current version is limited/unfinished - the size is handled correctly and the data is handled on the byte-position only. 
+While already usable for different things in GnuCOBOL, the support in the current version is limited/unfinished - the size is handled correctly and the data is handled on the byte-position only.
 There's no explicit conversion between PIC U / X / N available (U and N are identical for most of ASCII 7 bit values, N is "compatible" in most of that range as well (with an additional low-value before/after the byte).
 @end table
 
@@ -2268,7 +2268,7 @@ display '....+....1....+....2....+....3....+....4....+....5....+....6....+....7'
 display wU01
 display function HEX-OF(wU01)
 display wU02
-display function HEX-OF(wU02) 
+display function HEX-OF(wU02)
 accept omitted STOP RUN.
 
 OUTPUT:
@@ -2538,7 +2538,7 @@ Any zero-suppression symbol coded to the right of a @samp{.} will be treated exa
 
 When multiple floating symbols are coded, even if there is only one of them used, only the last coded one will be considered floating. The leading floating symbols will be treated as fixed and will appear in the output in the position coded. For example, if a data item has a PIC +$ZZZZ9.99 picture-string, and a value of 1 is moved to that field at run-time, the resulting value will be (the b symbol represents a space) +$bbbb1.00. This is consistent with many other COBOL implementations, where the result would also have been +$bbbb1.00.
 
-@item 
+@item
 LOCALE and SIZE clause are checked but not implemented for GnuCOBOL 3.2
 
 @end enumerate
@@ -3234,13 +3234,14 @@ TABLE 1
 |                      |  OF VALUES                     | FORMAT   |ALLOWED? | USED? |
 +----------------------+--------------------------------+----------+---------+-------+
 |[ DISPLAY ]           | Max Picture is 9(38)           |Characters|if PIC   | Yes   |
-|  ~~~~~~~             | or Picture X(2147483646)       |          |cont. 'S'|       |
+|  ~~~~~~~             | or Picture X(2147483646)       |          |cont. 'S'| PIC X |
+|                      |                                |          |         | PIC 9 |
 +----------------------+--------------------------------+----------+---------+-------+
 | DISPLAY-1            | While syntactically recognized |Characters|         | Yes   |
 | ~~~~~~~~~            | not yet supported by GnuCOBOL  |(DBCS)    |         | PIC N |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP                  | Defined by the quantity of     |Compatible|if PIC 9 | Yes   |
-|COMPUTATIONAL         | '9's  and the presence/absence |Binary    |contains |       |
+|COMPUTATIONAL         | '9's  and the presence/absence |Binary    |contains | PIC 9 |
 |BINARY                | of an 'S' in the PICTURE       |Integer   |'S'      |       |
 |~~~~~~                | pic 9(01) to 9(04) size=2 bytes|          |         |       |
 |                      | pic 9(05) to 9(09) size=4 bytes|          |         |       |
@@ -3280,7 +3281,7 @@ TABLE 1 - Continued
 |                      |  OF VALUES                     | FORMAT   |ALLOWED? | USED? |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-3                | Defined by the quantity of '9's| Signed   |if PIC 9 | Yes   |
-|COMPUTATIONAL-3       | and the presence or absence of | Packed   |contains |       |
+|COMPUTATIONAL-3       | and the presence or absence of | Packed   |contains | PIC 9 |
 |PACKED-DECIMAL        | an 'S' in the PICTURE          | Decimal  |'S'      |       |
 |~~~~~~~~~~~~~~        | Max picture is 9(38)           |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
@@ -3288,46 +3289,50 @@ TABLE 1 - Continued
 |COMPUTATIONAL-4       | (is always Big Endian)         |independnt|         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-5                | [S]9(1)  to [S]9(4)  2bytes    | Native   |if PIC 9 | Yes   |
-|COMPUTATIONAL-5       | 0 to 65535 or -32768 to +32676 | Binary   |contains |       |
-|                      | [S]9(5)  to [S]9(9)  4bytes    | Integer  |'S'      |       |
-|                      | 0 to 4,294,967,295 or          |          |         |       |
-|                      |-2,147,483,648 to +2,147,483,647|machine   |         |       |
-|                      | [S]9(10) to [S]9(18) 8bytes    |dependent |         |       |
-|                      | 0 to 18,446,744,073,709,551,615|          |         |       |
-|                      |or -9,223,372,036,854,775,808 to|          |         |       |
-|                      |   +9,223,372,036,854,775,807   |          |         |       |
+|COMPUTATIONAL-5       | 0 to 65535 or -32768 to +32676 | Binary   |contains | PIC 9 |
+|                      |                                | Integer  |'S'      |       |
+|                      | [S]9(5)  to [S]9(9)  4bytes    |          |         | but   |
+|                      | 0 to 4,294,967,295 or          |          |         | also  |
+|                      |-2,147,483,648 to +2,147,483,647|machine   |         | PIC X |
+|PIC X(n) COMP-5       |                                |dependent |         |       |
+|allocates exactly n   | [S]9(10) to [S]9(18) 8bytes    |          |         |       |
+|bytes of memory       | 0 to 18,446,744,073,709,551,615|          |         |       |
+|(Microfocus and       |or -9,223,372,036,854,775,808 to|          |         |       |
+| Acucobol)            |   +9,223,372,036,854,775,807   |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-6                | same as COMP-3 but unsigned    | Unsigned | No      | Yes   |
-|COMPUTATIONAL-6       | 2 decimal digit x byte         | Packed   |         |       |
+|COMPUTATIONAL-6       | 2 decimal digit x byte         | Packed   |         | PIC 9 |
 |                      | Max picture is 9(38)           | Decimal  |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
-|COMP-X                | If used with PIC X, allocates  | Native   |if PIC 9 | Yes   |
-|COMPUTATIONAL-X       | one byte of storage per 'X';   | unsigned |contains |       |
-|                      | range of values is 0 to max    | PIC (X)  |'S'      |       |
-|                      | storable in that many bytes.   | or signed|         |       |
-|                      | If used with PIC 9, range of   | PIC (9)  |         |       |
-|                      | values depends on number of    | Binary   |         |       |
+|COMP-X                | If used with PIC X, allocates  | Unsigned |if PIC 9 | Yes   |
+|COMPUTATIONAL-X       | one byte of storage per 'X';   | binary   |contains | PIC X |
+|(Microfocus)          | range of values is 0 to max    | integer  |'S'      | PIC 9 |
+|                      | storable in that many bytes.   | if PIC X |         |       |
+|                      | (is always Big Endian)         |          |         |       |
+|                      |                                | signed   |         |       |
+|                      | If used with PIC 9, range of   | binary   |         |       |
+|                      | values depends on number of    | if PIC 9 |         |       |
 |                      | '9's in PICTURE                |          |         |       |
-|                      | Max picture is PIC 9(38)       |          |         |       |
-|                      | or PIC X(9999999999)           |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
-|COMP-N                | PICTURE can only be all 9's or |          |if PIC 9 | Yes   |
-|COMPUTATIONAL-N       | all X's                        |          |contains |       |
-|                      | A COMP-N data item is identical|          |'S'      |       |
+|COMP-N                | PICTURE can only be all 9's or | Signed   |if PIC 9 | Yes   |
+|COMPUTATIONAL-N       | all X's                        | binary   |contains | PIC 9 |
+|(Acucobol)            | Signed couterpart of COMP-X.   | integer  |'S'      | PIC X |
+|                      | A COMP-N data item is identical|          |         |       |
 |                      | to a COMP-X data item, except  |          |         |       |
 |                      | that the data is stored in the |          |         |       |
 |                      | host machine's native format,  |          |         |       |
 |                      | instead of machine-independent |          |         |       |
-|                      | format.                        |          |         |       |
+|                      | format:little endian on x86/x64|          |         |       |
+|                      | big endian on mainframe        |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
-|COMP-0                | Not implemented                |          |if PIC 9 | Yes   |
-|COMPUTATIONAL-0       |                                |          |contains |       |
+|COMP-0                | Not implemented                |          |         |       |
+|COMPUTATIONAL-0       |                                |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 
-The picture for a COMP-5 data item can specify  integer and decimal positions as a 
+The PICTURE for a COMP-5 data item can specify integer and decimal positions as a
 scaling factor:
-a item with PICTURE S9999  COMP-5 (storage as 2bytes) has values from -32768  to +32768 
-a item with PICTURE S99V99 COMP-5 (storage as 2bytes) has values from -327.68 to +327.67.
+an item with PICTURE S9999  COMP-5 (storage as 2bytes) has values from -32768  to +32768
+an item with PICTURE S99V99 COMP-5 (storage as 2bytes) has values from -327.68 to +327.67
 @end smallexample
 @page
 @smallexample
@@ -3457,26 +3462,30 @@ TABLE 3
 @end smallexample
 @page
 
-@item 
+@item
 Computational items.
 
 @enumerate A
 @item
+@code{USAGE DISPLAY}.
+
 The @code{USAGE DISPLAY} of numeric values store each digit represented by the corresponding character.
 A @code{PIC 999} field that contains the value 456 is stored in 3 bytes, each one containing one digit.
-Machines can perform the computations significantly faster on base-2 (binary) numbers that base-10 numbers. 
-If a number is stored in binary format, it can be used in computations directly. 
+Machines can perform the computations significantly faster on base-2 (binary) numbers that base-10 numbers.
+If a number is stored in binary format, it can be used in computations directly.
 You can use @code{USAGE COMPUTATIONAL} or @code{USAGE COMP} or @code{BINARY} to change the storage format from character/text to binary format.
 
 @item
-@code{COMPUTATIONAL} is one of the most powerful and performance-critical data types in COBOL, representing numeric values in the computer's native binary format rather than the traditional decimal representations that COBOL is known for. 
+@code{USAGE COMPUTATIONAL, COMP}.
+
+@code{COMPUTATIONAL} is one of the most powerful and performance-critical data types in COBOL, representing numeric values in the computer's native binary format rather than the traditional decimal representations that COBOL is known for.
 This data type provides significant advantages in terms of storage efficiency, computational speed, and memory utilization, making it indispensable for high-performance applications, system programming, and scenarios where processing millions of records requires optimal resource usage.
 
-@code{COMPUTATIONAL} or @code{COMP} is the only generic binary @code{USAGE} defined by the ISO COBOL standard. 
-But the standard does not mandate how the data should be stored; it leaves it up to the compiler implementer. 
+@code{COMPUTATIONAL} or @code{COMP} is the only generic binary @code{USAGE} defined by the ISO COBOL standard.
+But the standard does not mandate how the data should be stored; it leaves it up to the compiler implementer.
 This created the need to also define some other @code{USAGE}, example: @code{COMP-1}, @code{COMP-2}, @code{COMP-3}, @code{COMP-4}, @code{COMP-5}, @code{COMP-6}.
 
-By COBOL standard, this @code{USAGE COMP} is an implementation depedent form. 
+By COBOL standard, this @code{USAGE COMP} is an implementation depedent form.
 Usually one of the fastest native forms, but not that safe when transferring data between machines, even those compiled with the same version of GnuCOBOL, as it depends on hardware platform.
 
 @item
@@ -3484,7 +3493,7 @@ Endianness or Byte Order.
 
 There are two possible Byte Orders in which bytes can be stored in memory.
 
-Either you store byte containing the most significant byte (MSB) as the leftmost byte (named Big Endian) or at the rightmost byte (named Little Endian). 
+Either you store byte containing the most significant byte (MSB) as the leftmost byte (named Big Endian) or at the rightmost byte (named Little Endian).
 
 IBM mainframe processors use Big Endian and Intel machines use Little Endian format to store numbers in memory.
 Big Endian machine store MSB in lower address in memory and Little Endian machine stores MSB in higher address in memory.
@@ -3492,9 +3501,9 @@ Big Endian machine store MSB in lower address in memory and Little Endian machin
 Example:
 To store the 4-byte hexadecimal number 0x12345678:
 @verbatim
-memory address: 01 02 03 04 
+memory address: 01 02 03 04
 Big-Endian:     12 34 56 78 (Stored as written)
-Little-Endian:  78 56 34 12 (Reversed) 
+Little-Endian:  78 56 34 12 (Reversed)
 
 @end verbatim
 
@@ -3511,9 +3520,10 @@ Address +3     0x78 (LSB)
 @end verbatim
 It is used in Networking protocols (TCP/IP), mainframes and legacy systems, File formats like JPEG and PNG, etc.
 
+@sp 2
 Little-Endian (LE)
 
-In Little-Endian systems, the least significant byte (LSB) is stored at the lowest memory address. 
+In Little-Endian systems, the least significant byte (LSB) is stored at the lowest memory address.
 This layout aligns well with how CPUs perform arithmetic internally.
 @verbatim
 Memory Address Stored Byte
@@ -3529,44 +3539,44 @@ A) Networking TCP/IP: the internet uses Big Endian. Without proper byte conversi
 B) Binary File Sharing: Opening a binary file created on a Big Endian system on a Little Endian machine can corrupt values unless handled correctly;
 C) Low-Level Programming: In C, assembly, or embedded systems, incorrect assumptions about byte order lead to subtle and dangerous bugs.
 
-Without defined endianness, a computer trying to read data created by another might interpret the bytes in reverse order, 
-leading to completely wrong numerical values or corrupted files. 
-This is particularly critical in network communication between different types of machines, where one may be Little Endian (e.g., PC) 
+Without defined endianness, a computer trying to read data created by another might interpret the bytes in reverse order,
+leading to completely wrong numerical values or corrupted files.
+This is particularly critical in network communication between different types of machines, where one may be Little Endian (e.g., PC)
 and the other Big Endian (e.g., network server).
 
 @item
-@code{USAGE COMP}. 
+@code{USAGE COMP}.
 
-In the original ANSI COBOL standards, @code{COMP} (short for @code{COMPUTATIONAL}) was defined very loosely. 
+In the original ANSI COBOL standards, @code{COMP} (short for @code{COMPUTATIONAL}) was defined very loosely.
 It simply meant "a format efficient for calculation". Hardware vendors implemented @code{USAGE COMP} differently to suit their own CPUs.
 IBM is Big Endian. By default, GnuCOBOL stores @code{COMP} and @code{BINARY} data in Big Endian order.
 
 @item
-@code{USAGE COMP-4}.  
+@code{USAGE COMP-4}.
 
 Was specifically introduced by several vendors (and later adopted by IBM) to explicitly mean Binary Big Endian storage.
 Other compiler makers (like Micro Focus or Fujitsu) wanted their COBOL to be compatible with IBM's.
 IBM decided that @code{COMP}, @code{COMP-4}, and the keyword @code{BINARY} would all point to the same internal binary representation.
-Because millions of lines of code were already written using @code{COMP} and others using @code{COMP-4}, 
+Because millions of lines of code were already written using @code{COMP} and others using @code{COMP-4},
 compiler vendors kept both keywords to ensure that old programs would still compile without errors.
 
-@code{COMP-4} is machine-independent, binary number with the storage size (2, 4 or 8 bytes) dictated by the number of 9s in the @code{PICTURE} clause . 
+@code{COMP-4} is machine-independent, binary number with the storage size (2, 4 or 8 bytes) dictated by the number of 9s in the @code{PICTURE} clause .
 @code{COMP} and @code{COMP-4} and @code{BINARY} are simply synonyms. there is zero performance or functional difference between them.
 
 @item
-@code{USAGE COMP-5}. 
+@code{USAGE COMP-5}.
 
-It is a "Native Binary Item" ( can be Big Endian or Little Endian). 
-To overcome the limitations of @code{COMP}, IBM introduced @code{COMP-5}, which allows binary fields to behave like native binary integers. 
+It is a "Native Binary Item" ( can be Big Endian or Little Endian).
+To overcome the limitations of @code{COMP}, IBM introduced @code{COMP-5}, which allows binary fields to behave like native binary integers.
 This means the value range is determined by the binary field size, not the number of '9s' in the picture clause.
 @code{COMP} or @code{COMP-4} truncates based on the decimal value defined in the picture clause, while @code{COMP-5} truncates based on the binary field size.
 
-@code{COMP-5} can contain values up to the capacity of the native binary representation (2, 4, or 8 bytes) 
+@code{COMP-5} can contain values up to the capacity of the native binary representation (2, 4, or 8 bytes)
 rather than being limited to the value implied by the number of 9s in the @code{PICTURE} clause. Useful for interfacing with C or other languages.
-When you move or store numeric data into a @code{COMP-5} item, truncation occurs at the binary field size rather than at the COBOL @code{PICTURE} size limit. 
+When you move or store numeric data into a @code{COMP-5} item, truncation occurs at the binary field size rather than at the COBOL @code{PICTURE} size limit.
 @code{COMP-5} is thus particularly useful for binary data items that originate in non-COBOL programs where the data might not conform to a COBOL @code{PICTURE} clause.
 
-@code{COMP} or @code{COMP-4} or @code{COMP-5} specifies the storage of half word, full word, or double word (2, 4, and 8 bytes, respectively). 
+@code{COMP} or @code{COMP-4} or @code{COMP-5} specifies the storage of half word, full word, or double word (2, 4, and 8 bytes, respectively).
 Even though @code{PIC S9(4) COMP-4} has a signed half-word storage, it limits the values to the range of -9999 through +9999 due to the four decimal places in the @code{PICTURE} clause.
 You can use @code{COMP-5} to eliminate the limitation.
 For example, @code{PIC S9(4) COMP-5}  has a half-word storage and allows the range of values of -32768 through +32767.
@@ -3575,17 +3585,17 @@ For example, @code{PIC S9(4) COMP-5}  has a half-word storage and allows the ran
 If you need to write code that will compile on different machines, using @code{COMP-5} (Native Binary) is often preferable
 to take advantage of the specific processor architecture (as Little Endian on Intel or Big endian on Mainframe).
 
-@code{COMP-5} is primarily used to communicate with external programs that expect native data storage. 
-A @code{VALUE} clause for a @code{COMP-5} data item is stored in a machine-independent format and is adjusted when it is loaded into the data item. 
+@code{COMP-5} is primarily used to communicate with external programs that expect native data storage.
+A @code{VALUE} clause for a @code{COMP-5} data item is stored in a machine-independent format and is adjusted when it is loaded into the data item.
 
-The format of a @code{COMP-5} data item is identical to a @code{COMP-4} data item, except that the data is stored in a machine-dependent native format. 
-For example, a @code{PIC S9(4) COMP-5} data item is equivalent to a 16-bit binary word on the host machine, and a @code{PIC S9(4) COMP-5} item is equivalent to a 32-bit word. 
-Data stored in a @code{COMP-5} field may not be transportable to other machines because different machines have different natural byte-orderings. 
-On many machines (Mainframe, 68000, most RISC), @code{COMP-5} is identical to @code{COMP-4}. 
+The format of a @code{COMP-5} data item is identical to a @code{COMP-4} data item, except that the data is stored in a machine-dependent native format.
+For example, a @code{PIC S9(4) COMP-5} data item is equivalent to a 16-bit binary word on the host machine, and a @code{PIC S9(4) COMP-5} item is equivalent to a 32-bit word.
+Data stored in a @code{COMP-5} field may not be transportable to other machines because different machines have different natural byte-orderings.
+On many machines (Mainframe, 68000, most RISC), @code{COMP-5} is identical to @code{COMP-4}.
 On others (80x86, VAX), it is the same with the bytes in the reverse order.
 
 
-Level 01 and level 77 data items that are @code{COMP-5} are automatically synchronized to an appropriate machine boundary, regardless of any compile-time settings. 
+Level 01 and level 77 data items that are @code{COMP-5} are automatically synchronized to an appropriate machine boundary, regardless of any compile-time settings.
 This allows you to pass these items safely to C subroutines without having to concern yourself with alignment.
 
 
@@ -3606,7 +3616,7 @@ GnuCOBOL related COMPILER OPTIONS.
 @code{COMP-5} always represents Native binary, so BE or LE will be depending upon the platform you use.
 Compiler flag determines whether plain @code{COMP} was @code{COMP-4} or @code{COMP-5} (native).
 The TRUNC(BIN) compiler option causes all binary data items (@code{USAGE BINARY}, @code{COMP}, @code{COMP-4}) to be handled as if they were declared @code{USAGE COMP-5}.
-This kind of compiler option will be available across all ANSI compliant platforms which support COBOL. 
+This kind of compiler option will be available across all ANSI compliant platforms which support COBOL.
 
 -fbinary-byteorder=<value> binary byte order, may be one of: native, big-endian applies only to BINARY, COMP, and COMP-4 items.
 
@@ -3620,11 +3630,11 @@ This kind of compiler option will be available across all ANSI compliant platfor
 Compiler dialect configuration options:
 
 -fbinary-byteorder=<value> binary byte order, may be one of: native, big-endian ex: -fbinary-byteorder=big-endian
-The -fbinary-byteorder=big-endian compile option works for @code{BINARY}, @code{COMP}, and @code{COMP-4} items, but not for @code{COMP-5} items. 
+The -fbinary-byteorder=big-endian compile option works for @code{BINARY}, @code{COMP}, and @code{COMP-4} items, but not for @code{COMP-5} items.
 
 @code{COMP-5} data items are always stored in native format (Big or Little Endian).
 
-@code{COMP-5} is subject to external high order truncation when displayed by PICTURE and during PICTURE based MOVE instructions. 
+@code{COMP-5} is subject to external high order truncation when displayed by PICTURE and during PICTURE based MOVE instructions.
 The compiler option -fno-trunc can modify this behaviour and may display fields wider than the PICTURE.
 
 
@@ -3641,13 +3651,13 @@ Compiler Configuration File
 binary-size: 1-2-4-8
 @end verbatim
 
-A compile time test, using the Compiler Directive Facility is available with a predefined ENDIAN symbol. 
+A compile time test, using the Compiler Directive Facility is available with a predefined ENDIAN symbol.
 It will hold BIG or LITTLE at compile time.
 @verbatim
 >>IF ENDIAN = "BIG"
    big endian code
 >>END-IF
-... 
+...
 >>IF ENDIAN = "LITTLE"
    little endian code
 >>END-IF
@@ -3655,7 +3665,7 @@ It will hold BIG or LITTLE at compile time.
 @end verbatim
 
 
-@item 
+@item
 Sample Program
 @smallexample
 
@@ -3729,6 +3739,8 @@ Data items that have the
 @syntaxidx{UNSIGNED} attribute explicitly coded, or @code{DISPLAY}, @code{PACKED-DECIMAL}, @code{COMP-5}, @code{COMP-X} items that do not have an @samp{S} symbol in their picture clause cannot preserve negative values that may be stored into them.  Storing a negative value into such a field will actually result in the sign being stripped, essentially saving the absolute value in the data item.
 
 @item
+@code{USAGE COMP-3}.
+
 Packed-decimal (@i{i.e.} @code{USAGE PACKED-DECIMAL}, @code{USAGE COMP-3} or @code{USAGE COMP-6}) data is stored as a series of bytes such that each byte contains two 4-bit fields, referred to as @dfn{nibbles} (since they comprise half a ``byte'', they're just ``nibbles'' --- don't groan, I don't just make this stuff up!).  Each nibble represents a @samp{9} in the @code{PICTURE} and each holds a single decimal digit encoded as its binary value (0 = 0000, 1 = 0001, @dots{} , 9 = 1001).
 
 The @i{last} byte of a @code{PACKED-DECIMAL} or @code{COMP-3} data item will always have its left nibble corresponding to the last @samp{9} in the @code{PICTURE} and its right nibble reserved as a sign indicator.  This sign indicator is always present regardless of whether or not the @code{PICTURE} included an @samp{S} symbol.
@@ -3742,15 +3754,16 @@ If you attempt to store a negative number into a packed decimal field that has n
 @code{USAGE COMP-6} does not allow for negative values, therefore no sign nibble will be allocated.  A @code{USAGE COMP-6} data item containing an odd number of @samp{9} symbols in its @code{PICTURE} will leave its leftmost nibble unused.
 
 
+@item
+@code{USAGE COMP-1, COMP-2}.
 
-@item 
-COMPUTATIONAL-1 (COMP-1) and COMPUTATIONAL-2 (COMP-2) store binary floating-point numbers by mapping 
+COMPUTATIONAL-1 (COMP-1) and COMPUTATIONAL-2 (COMP-2) store binary floating-point numbers by mapping
 to C's float and double IEEE 754 single and double-precision values on modern systems.
 
 Best fit: Scientific, engineering, and statistical math where huge or tiny scales matter more than exact decimal digits.
 
 Skip them for money: Values like 0.10 and 0.20 are repeating fractions in binary, so totals drift; use fixed-point PIC fields (COMP-3, COMP-5, etc.) instead.
-Define scientific constants as COMP-1 (6–7 significant digits) or COMP-2 (15–17 significant digits) with scientific-notation VALUE literals 
+Define scientific constants as COMP-1 (6–7 significant digits) or COMP-2 (15–17 significant digits) with scientific-notation VALUE literals
 skipping COMP-1 whenever an exponent falls outside +/- 38. Some samples:
 @smallexample
 
@@ -3770,7 +3783,7 @@ skipping COMP-1 whenever an exponent falls outside +/- 38. Some samples:
 01 LIGHT-SPEED         COMP-2 VALUE 299792458.0.
 01 S-DISPLAY           PIC -9(3).9(12)E-99.
 
-*> Lorentz factor (y) is a number that measures how strongly time, length, 
+*> Lorentz factor (y) is a number that measures how strongly time, length,
 *> and relativistic momentum/energy shift when an object moves at relative speed v
 *> y = 1 / sqrt(1 - (v**2 / c**2) )
 COMPUTE GAMMA = 1 / ( (1 - ( (VELOCITY ** 2) / (LIGHT-SPEED ** 2) ) ** 0.5)
@@ -3783,12 +3796,112 @@ MOVE ENERGY TO S-DISPLAY, DISPLAY "Energy: " S-DISPLAY " (Joules)"
 @end smallexample
 
 @item
-The @code{USAGE} specifications @code{FLOAT-DECIMAL-16} and @code{FLOAT-DECIMAL-34} will encode data using IEEE 754 @i{Decimal64} and @i{Decimal128} format, respectively.  The former allows for up to 16 digits of exact precision while the latter offers 34.  The phrase ``exact precision'' is used because the traditional binary renderings of decimal real numbers in a floating-point format (@code{FLOAT-LONG} and @code{FLOAT-SHORT}, for example) only yield an approximation of the actual value because many decimal fractions cannot be precisely rendered in binary.  The Decimal64 and Decimal128 renderings, however, render decimal real numbers in encoded decimal form in much the same way that @code{PACKED-DECIMAL} renders a decimal integer in digit-by-digit decimal form.  The exact manner in which this rendering is performed is complex (Wikipedia has an excellent article on the subject --- just search for @i{Decimal64}).
+@code{USAGE COMP-X}.
+
+The byte size of a field is determined by the number of decimal digits specified in the PICTURE clause.
+A @code{USAGE COMP-X} field occupies 2 bytes and its range remains 0–9999, not 0–65535.
+With @code{PIC 9(5) COMP} the size immediately jumps to 4 bytes;
+
+The @code{PIC X(n) COMP-X} clause (short for @code{COMPUTATIONAL-X}) defines an unsigned binary integer numeric field,
+with its size in 'n' bytes exactly equal to the number of X's specified.
+
+@code{PIC X} can be misleading: @code{PIC X(2) COMP-X }is a number, not text.
+
+This is not standard ISO COBOL; it is a  Micro Focus / GnuCOBOL dialect-specific extension.
+
+Unlike traditional @code{PIC 9} clauses where the size in bytes depends on the number of decimal digits, @code{PIC X} combined with @code{COMP-X}COMP-X
+allows for direct control over the field's physical memory footprint.
+This is particularly useful when interfacing with system routines (such as CBL_* calls) or with other programming languages.
+
+Despite the use of the X character in the @code{PICTURE} clause, the compiler treats the field entirely as an unsigned binary integer.
+It can be used in arithmetic operations (e.g., @code{ADD, SUBTRACT}, moving numeric values, etc.).
+Memory Footprint: Each X corresponds exactly to 1 byte (8 bits).
+
+The maximum permitted length is typically 8 bytes (@code{PIC X(8) COMP-X}), which allows for the representation of values ​​up to 2**64 - 1.
+
+Byte Order (Endianness): @code{COMP-X} data always uses the Big-Endian format (the most significant byte is stored first, as in IBM mainframe architecture).
+On Little-Endian platforms (e.g., x86/Intel architectures), the runtime automatically handles the necessary conversions during calculations,
+ensuring the format remains portable across different systems.
+
+The value is not truncate@code{SIZE ERROR}d based on decimal digits (as can occur with standard COMP under the TRUNC directive);
+instead, it utilizes the full binary capacity of the allocated bytes.
+A @code{SIZE ERROR} condition occurs only if the result exceeds the maximum value that can be contained within the allocated bytes.
+
+With @code{COMP-X} the @code{PIC} stops expressing "how many decimal digits" and becomes above all a way to fix the size in bytes:
+@code{PIC X(n) COMP-X} (the most idiomatic form): exactly n bytes, unsigned integer from 0 to (2**{8n} - 1).
+
+You can perform arithmetic with it, but it should not be treated as an alphanumeric string.
+The most important detail about @code{COMP-X} is that it does not behave like a @code{PIC X} field, even though its PICTURE clause uses 'X':
+it is an unsigned binary integer whose size is defined in bytes.
+
+@code{MOVE} follows numeric rules, not textual ones: executing @code{MOVE 1 TO WS-X}(where @code{WS-X}) is defined as @code{PIC X(2) COMP-X} stores the value 1 (X"0001"),
+right-aligned as a number. Conversely, if you use @code{REDEFINES} with a @code{PIC X(2)} field and move X"0100" into it,
+you are writing raw bytes (256), thereby bypassing numeric conversion.
+
+No decimals or signs: The S, V, and P clauses have no meaning for @code{COMP-X}.
+Unusual sizes work as expected: @code{PIC X(1) COMP-X} represents a single byte (255), while @code{PIC X(3) COMP-X} represents exactly 3 bytes (16,777,215).
+
+Converting a single byte to a number: Instead of using @code{FUNCTION ORD(...) - 1},
+a @code{REDEFINES} clause between a @code{PIC X} field and a @code{PIC X(1) COMP-X} field gives you a value from 255 directly, without depending on the collation sequence.
+@smallexample
+
+01 ONE-CHAR PIC X VALUE "A".
+01 ONE-BYTE REDEFINES ONE-CHAR PIC X(1) COMP-X. *> ONE-BYTE is 65 in ASCII
+
+@end smallexample
+Bitwise operations: in GnuCOBOL, these work effectively via the @code{CBL_AND, CBL_OR, CBL_XOR, and CBL_NOT} routines—inherited from the Microfocus ecosystem.
+Avoid using it for monetary amounts or direct @code{DISPLAY} output: for financial values ​​and decimal rounding, stick to @code{COMP-3}.
+
+@smallexample
+
+Byte Bit Declaration                      Max Value        Hexadecimal
+1	 8	 PIC X(1) COMP-X                        255               0xFF
+2	 16	 PIC X(2) COMP-X                     65.535             0xFFFF
+3	 24	 PIC X(3) COMP-X                 16.777.215           0xFFFFFF
+4	 32	 PIC X(4) COMP-X              4.294.967.295         0xFFFFFFFF
+5	 40	 PIC X(5) COMP-X          1.099.511.627.775       0xFFFFFFFFFF
+6	 48	 PIC X(6) COMP-X        281.474.976.710.655     0xFFFFFFFFFFFF
+7	 56	 PIC X(7) COMP-X     72.057.594.037.927.935   0xFFFFFFFFFFFFFF
+8    64  PIC X(8) COMP-X 18.446.744.073.709.551.615 0xFFFFFFFFFFFFFFFF
+
+@end smallexample
 
 @item
+@code{USAGE COMP-N}.
+
+@code{COMP-N} (synonym: @code{COMPUTATIONAL-N}) is the signed counterpart @code{COMP-X}, originating from the Acucobol ecosystem:
+it is a two’s complement binary integer with a width defined in bytes (using @code{PIC X(n)}), designed for interfacing with C and system APIs.
+
+@code{COMP-X}: an unsigned binary integer with a fixed byte size.
+
+@code{COMP-N}: a signed binary integer with a fixed byte size making it suitable for C types such as @code{int}).
+
+"N" stands for "numeric" or "native" reflecting the same concept of bypassing the decimal limitations of a @code{PICTURE} clause,
+while still allowing for negative numbers.
+
+@smallexample
+
+Byte Bit   Declaration                       Min Value                  Max Value
+1      8   PIC X(1) COMP-N                        -128                        127
+2     16   PIC X(2) COMP-N                     -32.768                     32.767
+3     24   PIC X(3) COMP-N                  -8.388.608                  8.388.607
+4     32   PIC X(4) COMP-N              -2.147.483.648              2.147.483.647
+5     40   PIC X(5) COMP-N            -549.755.813.888            549.755.813.887
+6     48   PIC X(6) COMP-N        -140.737.488.355.328        140.737.488.355.327
+7     56   PIC X(7) COMP-N     -36.028.797.018.963.968     36.028.797.018.963.967
+8     64   PIC X(8) COMP-N  -9.223.372.036.854.775.808  9.223.372.036.854.775.807
+
+@end smallexample
+
+@item
+@code{USAGE FLOAT-DECIMAL}.
+
+The @code{USAGE} specifications @code{FLOAT-DECIMAL-16} and @code{FLOAT-DECIMAL-34} will encode data using IEEE 754 @i{Decimal64} and @i{Decimal128} format, respectively.  The former allows for up to 16 digits of exact precision while the latter offers 34.  The phrase ``exact precision'' is used because the traditional binary renderings of decimal real numbers in a floating-point format (@code{FLOAT-LONG} and @code{FLOAT-SHORT}, for example) only yield an approximation of the actual value because many decimal fractions cannot be precisely rendered in binary.  The Decimal64 and Decimal128 renderings, however, render decimal real numbers in encoded decimal form in much the same way that @code{PACKED-DECIMAL} renders a decimal integer in digit-by-digit decimal form.  The exact manner in which this rendering is performed is complex (Wikipedia has an excellent article on the subject --- just search for @i{Decimal64}).
+
 GnuCOBOL stores @code{FLOAT-DECIMAL-16} and @code{FLOAT-DECIMAL-34} data items using either Big-Endian or Little-Endian form, whichever is native to the system.
 
 @item
+@code{USAGE FLOAT}.
 The @code{USAGE} specifications @code{FLOAT-LONG} and @code{FLOAT-SHORT} use the IEEE 754 @i{Binary64} and @i{Binary32} formats, respectively.  These are binary encodings of real decimal numbers, and as such cannot represent every possible value between the minimum and maximum values in the range for those usages.  Wikipedia has an excellent article on the Binary64 and Binary32 encoding schemes --- just search on @i{Binary32} or @i{Binary64}.
 
 GnuCOBOL stores @code{FLOAT-LONG} and @code{FLOAT-SHORT} data items using either Big-Endian or Little-Endian form, whichever is native to the system.
@@ -3800,8 +3913,11 @@ A @code{USAGE} clause specified at the group item level will apply that @code{US
 The only @code{USAGE} that is allowed in the report section is @code{USAGE DISPLAY}.
 
 @item
-@code{USAGE BIT} (not yet implemented [-Wpending]) is used to define Boolean data items. 
-While standard COBOL typically handles data at the byte level, this specific clause allows you to manage individual bits, which is highly efficient for flags, switches, and logical states.
+@code{USAGE BIT}.
+
+Not yet implemented [-Wpending] is used to define Boolean data items.
+While standard COBOL typically handles data at the byte level, this specific clause allows you to manage individual bits,
+which is highly efficient for flags, switches, and logical states.
 You must use PIC 1 (or PIC 11...11 or PIC 1(n)) where each "1" represents a single bit.
 
 Boolean values are assigned using Boolean literals: B"1" or b"1" for true/on and B"0" or b"0" for false/off.
@@ -3831,12 +3947,19 @@ GnuCOBOL provides built-in functions for complex bit operations: @code{B-AND}, @
 
 @code{BOOLEAN-OF-INTEGER}: Converts a numeric value into its binary bit representation.
 
-@code{INTEGER-OF-BOOLEAN}: Converts a sequence of bits back into a standard integer. 
+@code{INTEGER-OF-BOOLEAN}: Converts a sequence of bits back into a standard integer.
 
 Why use @code{USAGE BIT} ? It is primarily used for interoperability with other languages (like C or Java) that use bit-fields, or for memory optimization in large arrays of status flags.
 
 @item
-@code{HANDLE OF} are stored as 4 byte binary integers and behave like numbers when used. These data items are used to store the handle of a dynamically created object such as a floating window or a graphical control. They come in two forms: generic (when you omit the OF phrase), typed when you include the OF phrase. You may use HANDLE data items only when explicitly allowed, or as part of a MOVE statement, a CALL statement (as a parameter), or in a Boolean expression. The implementation of USAGE HANDLE in GnuCOBOL is currently not of practical use but is needed for a future implementation of the use of graphical "objects" such as floating windows or graphic controls.
+@code{USAGE HANDLE OF}.
+
+Aare stored as 4 byte binary integers and behave like numbers when used.
+These data items are used to store the handle of a dynamically created object such as a floating window or a graphical control.
+They come in two forms: generic (when you omit the OF phrase), typed when you include the OF phrase.
+You may use HANDLE data items only when explicitly allowed, or as part of a MOVE statement, a CALL statement (as a parameter), or in a Boolean expression.
+The implementation of USAGE HANDLE in GnuCOBOL is currently not of practical use but is needed for a future implementation of the use of graphical "objects"
+such as floating windows or graphic controls.
 
 It's main purpose is currently supporting migrations from ACUCOBOL-GT, as it is used in lots of "parsed and internally handled but not yet supported in the runtime" parts.
 
@@ -3868,7 +3991,7 @@ H1 01000000
 @item
 @t{USAGE IS type-name-1}@*@t{~~~~~   }
 
-This USAGE clause indicates that the data description of the subject of the entry is specified by a user-defined data type. 
+This USAGE clause indicates that the data description of the subject of the entry is specified by a user-defined data type.
 The user-defined data type is defined using the TYPEDEF clause, which is described in @code{TYPEDEF} clause.
 
 @smallexample
@@ -4109,7 +4232,7 @@ Example 2: Table value clause with Initialize
   01 Group-Items.
      03                  value "Implicit Filler".
      03  filler    pic 1 value B"1".
-     03  Var-Table occurs 10 times pic 9 
+     03  Var-Table occurs 10 times pic 9
                    value 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, (1) to (10).
   . . .
    initialize Group-Items with filler All to value.

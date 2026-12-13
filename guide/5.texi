@@ -87,7 +87,11 @@ The @code{OBJECT-COMPUTER} paragraph is not allowed in a nested subprogram. A ne
 
 @item
 The
-@syntaxidx{COLLATING SEQUENCE} clause allows you to specify a customized character collating sequence to be used when alphanumeric values are compared to one another.  Data will still be stored in the character set native to the computer, but the logical sequence in which characters are ordered for comparison purposes can be altered from that defined by the computer's native character set.  The @var{alphabet-name-1} you specify needs to be defined in the @syntaxref{SPECIAL-NAMES} paragraph.
+@syntaxidx{COLLATING SEQUENCE} clause allows you to specify a customized character collating sequence to be used when alphanumeric values are compared to one another.  
+Data will still be stored in the character set native to the computer, but the logical sequence in which characters 
+are ordered for comparison purposes can be altered from that defined by the computer's native character set.  
+
+The @var{alphabet-name-1} you specify needs to be defined in the @syntaxref{SPECIAL-NAMES} paragraph by the Alphabet clause.
 
 @item
 If no @code{COLLATING SEQUENCE} clause is specified, the collating sequence implied by the character set native to the computer (usually ASCII) will be used.
@@ -380,7 +384,14 @@ PROCEDURE DIVISION.
 @diagram{SPECIAL-NAMES Alphabet-Clause,ED-SPECIAL-NAMES-AN-Info,ED-SPECIAL-NAMES-AN-Info,None}
 @diagram{SPECIAL-NAMES ALPHABET Literal-Clause,ED-SPECIAL-NAMES-L-Info,ED-SPECIAL-NAMES-L-Info,None}
 The
-@syntaxidx{ALPHABET} clause relates @var{alphabet-name-1} to a specified character code set or collating sequence, including one you define yourself using the @var{literal-1} option.
+@syntaxidx{ALPHABET} clause relates @var{alphabet-name-1} to a specified character code set or collating sequence, 
+including one you define yourself using the @var{Literal-Clause} option.
+
+@code{alphabet-name-1} specifies a collating sequence when used in the @code{PROGRAM COLLATING SEQUENCE} clause of the object-computer paragraph, 
+in the @code{COLLATING SEQUENCE} phrase of the @code{SORT or MERGE} statement.
+
+@code{alphabet-name-1} specifies a character code set when used in the @code{FD}  entry @code{CODE-SET} clause or the @code{SYMBOLIC CHARACTERS} clause.
+
 @enumerate
 @item
 The reserved word @code{IS} is optional and may be omitted.  The presence or absence of this word has no effect upon the program.
@@ -401,66 +412,76 @@ GnuCOBOL considers
 The following points apply to using the @var{literal-n} specifications to compose a custom character set:
 @enumerate A
 @item
-The @var{literal-n} values are either integers or alphanumeric quoted characters.  These represent a single character in the @code{NATIVE} character set, either by its actual text value (alphanumeric quoted character) or by ordinal position in the @code{NATIVE} character set (integer),
+The @var{literal-n} values are either integers or alphanumeric quoted characters.  
+These represent a single character in the @code{NATIVE} character set, either by its actual text value (alphanumeric quoted character) or by ordinal position in the @code{NATIVE} character set (integer),
 
 @item
 The sequence in which characters are defined in this clause specifies the relative order those characters should have when comparisons are made using this alphabet.
 
 @item
-Character positions in this list do not affect the actual binary storage values used for the characters.  Binary values will still be those of the @code{NATIVE} character set.
+Character positions in this list do not affect the actual binary storage values used for the characters.  
+Binary values will still be those of the @code{NATIVE} character set.
 
 @item
-You may specify any of the figurative constants @code{SPACE}, @code{SPACES}, @code{ZERO}, @code{ZEROS}, @code{ZEROES}, @code{QUOTE}, @code{QUOTES}, @code{HIGH-VALUE}, @code{HIGH-VALUES}, @code{LOW-VALUE} or @code{LOW-VALUES} for any of the @var{literal-1}, @var{literal-2} or @var{literal-3} specifications.
+You may specify any of the figurative constants @code{SPACE}, @code{SPACES}, @code{ZERO}, @code{ZEROS}, @code{ZEROES}, 
+@code{QUOTE}, @code{QUOTES}, @code{HIGH-VALUE}, @code{HIGH-VALUES}, @code{LOW-VALUE} or @code{LOW-VALUES} for any of the @var{literal-1}, 
+@var{literal-2} or @var{literal-3} specifications.
 @end enumerate
-@item Once you have defined an alphabet name, that alphabet name may be used on specifications in @code{CODE-SET}, @code{COLLATING SEQUENCE}, or @code{SYMBOLIC CHARACTERS} clauses elsewhere in the program.
+@item Once you have defined an alphabet name, that alphabet name may be used on specifications 
+in @code{CODE-SET}, @code{COLLATING SEQUENCE}, or @code{SYMBOLIC CHARACTERS} clauses elsewhere in the program.
 Here an example to show this in operation:
 
-@example
+@smallexample
 
-      >>SOURCE FREE
- identification division.
- program-id. TESTALPHABET.
- environment division.
- configuration section.
+         >>SOURCE FREE
+identification division.
+program-id. TESTCOLLATING.
+environment division.
+configuration section.
+SOURCE-COMPUTER. LINUX-X86.
+OBJECT-COMPUTER. LINUX-X86
+       PROGRAM COLLATING SEQUENCE IS NEWSEQ.
 *> ASCII collating sequence is:   numeric  < upper-case < lower-case
 *> but new ALPHABET is        : lower-case < upper-case < numeric
- special-names.
-     alphabet NEWSEQ for alphanumeric is "a" THRU "z"
-                                         "A" THRU "Z"
-                                         "0" THRU "9".
- input-output section.
- file-control.
-     select SORTFILE assign to SORTWORKFILE.
- data division.
- file section.
- SD  SORTFILE.
- 01  SORTRECORD.
-     02  SORTDATA PIC X(20).
- PROCEDURE DIVISION.
-     sort     SORTFILE on ascending key SORTDATA
-              collating sequence is NEWSEQ
-              input    procedure is InputProc
-              output   procedure is OutputProc.
-     display "** END OF SORTED DATA **"
-     stop run.
- InputProc.
-     perform  until SORTDATA = space
-     display  "Type your data (max 20 CHARS, SPACE to SORT): "
-               WITH NO ADVANCING
-     accept   SORTDATA
-     release  SORTRECORD
-  end-perform.
+special-names.
+    alphabet NEWSEQ for alphanumeric is "a" THRU "z"
+                                        "A" THRU "Z"
+                                        "0" THRU "9".
+input-output section.
+file-control.
+    select SORTFILE assign to SORTWORKFILE.
+data division.
+file section.
+SD  SORTFILE.
+01  SORTRECORD.
+    02 SORTDATA PIC X(20).
+	
+PROCEDURE DIVISION.
+*> following "collating sequence" clause would not be necessary, 
+*> as we have set the PROGRAM COLLATING SEQUENCE clause in the OBJECT-COMPUTER paragraph.
+    sort     SORTFILE on ascending key SORTDATA
+          *> collating sequence is NEWSEQ
+             input    procedure is InputProc
+             output   procedure is OutputProc.
+    display "** END OF SORTED DATA **"
+    accept omitted
+    stop run.
+	
+InputProc.
+    perform  until SORTDATA = space
+       display  "Type your data (max 20 CHARS, SPACE to SORT): " WITH NO ADVANCING
+       accept   SORTDATA
+       release  SORTRECORD
+    end-perform.
 OutputProc.
-     display  SPACE
-     display  "** SORTED DATA **".
-     perform  with test after until exit
-              return SORTFILE 
-                     at end exit perform
-              end-return
-     display SORTDATA
-     end-perform.
+    display  SPACE
+    display  "** SORTED DATA **".
+    perform  with test after until exit
+             return SORTFILE at end exit perform end-return
+    display SORTDATA
+    end-perform.
 
-@end example
+@end smallexample
 
 @end enumerate
 @comment *********************************************************************
@@ -535,7 +556,7 @@ The
 @page
 @newsubsubsection{Symbolic-Characters-Clause}
 @diagram{SPECIAL-NAMES-Symbolic-Characters-Clause,ED-SPECIAL-NAMES-SC,ED-SPECIAL-NAMES-SC,None}
-This clause may be used to define your own figurative constants.
+This clause may be used to define your own figurative constants (@pxref{Figurative Constants}).
 @enumerate
 @item
 The reserved words @code{ARE}, @code{CHARACTERS} and @code{IS} are optional and may be omitted.  The presence or absence of these words has no effect upon the program.
@@ -551,6 +572,7 @@ Each symbolic character name will be associated with the corresponding @var{inte
 
 @item
 If no @var{alphabet-name-1} is specified, the systems native character set will be assumed.
+Permitted values ​​are: @code{STANDARD-1, STANDARD-2, NATIVE}.
 
 @item
 The following two code examples define the same set of figurative constant names for five ASCII control characters (assuming that ASCII is the system's native character set).  The two examples are identical in their effects, even though the way the figurative constants are defined is different.
