@@ -2055,7 +2055,7 @@ The @code{OCCURS} clause is used to create a data structure called a table, wher
 Other programming languages refer to this sort of structure as an 'array'.
 @enumerate
 @item
-The reserved words @code{BY} (of @code{INDEXED}), @code{IS}, @code{KEY}, @code{ON} and @code{TIMES} are optional and may be omitted.  
+The reserved words @code{BY} (of @code{INDEXED}), @code{IS}, @code{KEY}, @code{ON} and @code{TIMES} are optional and may be omitted.
 The presence or absence of these words has no effect upon the program.
 
 @item
@@ -2130,11 +2130,11 @@ GnuCOBOL supports, as a extension available in several compilers, the @code{OCCU
 @item
 Format 3 @code{OCCURS UNBOUNDED}.
 
-The reserved word @code{UNBOUNDED} can be used to specify an unbounded table (a table with an unbounded maximum number of occurrences), 
+The reserved word @code{UNBOUNDED} can be used to specify an unbounded table (a table with an unbounded maximum number of occurrences),
 and can be referenced anywhere that a table can be referenced.
 This is a GnuCOBOL extension.
 
-An unbounded group is a group that contains at least one unbounded table. 
+An unbounded group is a group that contains at least one unbounded table.
 It can be specified ONLY in the Linkage Section, and must be of type alphanumeric or national.
 
 You can reference unbounded groups in COBOL syntax anywhere that an alphanumeric or national group can be referenced, with the following exceptions:
@@ -2152,7 +2152,7 @@ The use of the UNBOUNDED clause is best illustrated with some examples:
         >>SOURCE FREE
 identification division.
 program-id. TESTUNBOUNDED1.
-*> POPULATE AN USA AN UNBOUNDED TABLE  
+*> POPULATE AN USA AN UNBOUNDED TABLE
 environment division.
 configuration section.
 repository.  function all intrinsic.
@@ -2164,7 +2164,7 @@ linkage section.
 *> unbounded tables need to be in linkage
 01 a-table.
    03 rows occurs      unbounded times depending on n.
-*> 03 rows occurs 0 to unbounded times depending on n. *> works the same 
+*> 03 rows occurs 0 to unbounded times depending on n. *> works the same
 	 05 col1       pic x.
 	 05 filler     pic x value '-'.
 	 05 col2       pic xxx.
@@ -2194,7 +2194,7 @@ procedure division.
 
         >>SOURCE FREE
 IDENTIFICATION DIVISION.
-PROGRAM-ID. TESTUNBOUNDED2.  
+PROGRAM-ID. TESTUNBOUNDED2.
 *> POPULATE AN UNBOUNDED TABLE AND RESIZE THE TABLE
 DATA DIVISION.
 WORKING-STORAGE SECTION.
@@ -2249,7 +2249,7 @@ PROCEDURE DIVISION.
     FREE wPointer-Current
     ACCEPT OMITTED
     STOP RUN.
-	
+
 @end smallexample
 
 @item
@@ -2266,6 +2266,9 @@ The optional
 @syntaxidx{VARYING} clause defines an identifier that may be used as a subscript for the multiple occurrences of this or any subordinate data item should the @syntaxref{SOURCE} or @syntaxref{SUM} clause(s) on this or subordinate data items reference entries within the table.  The @var{identifier-2} data item is dynamically created as needed and cannot be referenced outside the scope of the report data item definition.
 
 @item
+Clause @code{VARYING} is NOT currently implemented or supported.
+
+@item
 The following two examples illustrate two different ways a report could include four quarters worth of sales figures in its detail lines --- one doing things 'the hard way' and one using the advanced @code{OCCURS} capabilities of @code{STEP} and @code{VARYING}.  Both assume the definition of the following table exists in working-storage:
 
 @center @t{05 SALES OCCURS 4 TIMES PIC 9(7)V99.}
@@ -2280,7 +2283,6 @@ First, the ``Hard Way'':
 @end example
 
 And then using @code{STEP} and @code{VARYING}:
-
 
 @example
 10 COL 7  OCCURS 4 TIMES STEP 10 VARYING QTR FROM 1 BY 1
@@ -2817,10 +2819,10 @@ Data-name-1 shall not be subscripted.
 @item
 A data description entry that specifies the SAME AS clause shall not be immediately followed by a subordinate data description entry or level 88 entry.
 @item
-Neither the description of data-name-1 nor the description of any data items subordinate to the subject of the entry shall 
+Neither the description of data-name-1 nor the description of any data items subordinate to the subject of the entry shall
 directly or indirectly contain a @code{SAME AS} clause that references the subject of the entry or any group item to which this entry is subordinate.
 @item
-The description of data-name-1, including its subordinate data items, shall not contain a @code{TYPE} clause that references the record 
+The description of data-name-1, including its subordinate data items, shall not contain a @code{TYPE} clause that references the record
 to which this entry is subordinate.
 @item
 The description of data-name-1 shall not contain an @code{OCCURS} clause. However, items subordinate to data-name-1 may contain @code{OCCURS} clauses.
@@ -3135,7 +3137,7 @@ Reference modification is not allowed for an elementary item that is the subject
 @item
 The description of type-name-1, including its subordinate data items, cannot contain a @code{TYPE} clause that references the record to which the subject of the @code{TYPE} clause (that references type-name-1), is subordinate.
 @item
-For example, A is a group item defined using the @code{TYPEDEF} clause. B is also a group item defined using the @code{TYPEDEF} clause, but which also includes a subordinate item of @code{TYPE} A. 
+For example, A is a group item defined using the @code{TYPEDEF} clause. B is also a group item defined using the @code{TYPEDEF} clause, but which also includes a subordinate item of @code{TYPE} A.
 This being the case, the type definition for A cannot include items of @code{TYPE} B.
 @item
 The subject of a @code{TYPE} clause cannot be renamed in whole, or in part and cannot be redefined explicitly or implicitly.
@@ -3250,7 +3252,7 @@ Figure 2. Example Showing How TYPEDEF and TYPE Clauses Can Be Used
     01 BOOK-002-COUNT  TYPE ARTI-COUNTER-T.
     01 CLOTHES-COUNT   TYPE ARTI-COUNTER-T.
     01 BOOK-COUNT      TYPE ARTI-COUNTER-T.
-	
+
 @end smallexample
 @end enumerate
 As Format 2. This syntax is valid in the following sections: @code{REPORT}
@@ -3293,26 +3295,26 @@ If a group item is specified, all subordinate items of the group become part of 
 @item
 No storage is allocated for a type declaration.
 @item
-These type definitions act like templates that can then be used to define new data items using the @code{TYPE} clause 
+These type definitions act like templates that can then be used to define new data items using the @code{TYPE} clause
 or that can subsequently be referenced in a @code{USAGE} clause.
 @item
-The new data item acquires all the characteristics of the user-defined data type. 
-If the user defined data type is a group item, then the new data item has subordinate elements of the same name, description, and hierarchy 
+The new data item acquires all the characteristics of the user-defined data type.
+If the user defined data type is a group item, then the new data item has subordinate elements of the same name, description, and hierarchy
 as those belonging to the user defined data type.
 @item
-All of the other data description clauses, if they are specified, are assumed by any data item that is defined using the user defined data type 
+All of the other data description clauses, if they are specified, are assumed by any data item that is defined using the user defined data type
 (within the @code{TYPE} or @code{USAGE} clause).
 @item
 The following clauses cannot be specified along with @code{TYPEDEF}: @code{EXTERNAL, GLOBAL, LIKE, OCCURS, REDEFINES}.
 @item
-If the @code{TYPEDEF} clause is specified for a group item, then subordinate items can be specified with OCCURS or REDEFINES clauses. 
-@code{TYPEDEF} cannot be used with complex @code{OCCURS DEPENDING ON}. This means that you cannot specify an @code{OCCURS DEPENDING ON} clause 
+If the @code{TYPEDEF} clause is specified for a group item, then subordinate items can be specified with OCCURS or REDEFINES clauses.
+@code{TYPEDEF} cannot be used with complex @code{OCCURS DEPENDING ON}. This means that you cannot specify an @code{OCCURS DEPENDING ON} clause
 within a table that is part of a @code{TYPEDEF}.
 @item
-The @code{VALUE} clause cannot be specified either in the data descriptions specifying the @code{TYPEDEF} clause 
+The @code{VALUE} clause cannot be specified either in the data descriptions specifying the @code{TYPEDEF} clause
 or in any subordinate item except for condition-names (88 level entries) within the @code{TYPEDEF} structure.
 @item
-The @code{TYPE} clause can be specified in the same data description entry as the @code{TYPEDEF} clause but the description of the subject of the entry, 
+The @code{TYPE} clause can be specified in the same data description entry as the @code{TYPEDEF} clause but the description of the subject of the entry,
 including its subordinate items, shall not contain a TYPE clause that directly or indirectly references this type definition.
 @item
 In @code{FILE SECTION}, a data description entry declared at level number 1 that includes a @code{TYPEDEF} clause is not a record description entry.
@@ -3617,7 +3619,7 @@ This data type provides significant advantages in terms of storage efficiency, c
 But the standard does not mandate how the data should be stored; it leaves it up to the compiler implementer.
 In the original ANSI COBOL standards, @code{COMP} (short for @code{COMPUTATIONAL}) was defined very loosely.
 It simply meant "a format efficient for calculation". Hardware vendors implemented @code{USAGE COMP} differently to suit their own CPUs.
-This created the need to also define some other @code{USAGE}, example: 
+This created the need to also define some other @code{USAGE}, example:
 @code{COMP-1}, @code{COMP-2}, @code{COMP-3}, @code{COMP-4}, @code{COMP-5}, @code{COMP-6}, @code{COMP-X}, @code{COMP-N}.
 
 By COBOL standard, this @code{USAGE COMP} is an implementation depedent form.
@@ -3892,7 +3894,7 @@ to C's 'FLOAT' and 'DOUBLE' IEEE 754 single and double precision values on moder
 
 Use them for scientific, engineering, and statistical math where huge or tiny scales matter more than exact decimal digits.
 
-Do not use them for money. Values like 0.10 and 0.20 are repeating fractions in binary, 
+Do not use them for money. Values like 0.10 and 0.20 are repeating fractions in binary,
 so totals drift; use fixed-point fields (@code{COMP-3} , @code{COMP-5}, etc.) instead.
 Define scientific constants as @code{COMP-1} (6–7 significant digits) or @code{COMP-2} (15–17 significant digits) with scientific-notation @code{VALUE} literals
 skipping @code{COMP-1} whenever an exponent falls outside +/- 38. Some samples:
@@ -3940,7 +3942,7 @@ with its size in 'n' bytes exactly equal to the number of X's specified.
 
 This is not standard ISO COBOL; it is a  Micro Focus / GnuCOBOL dialect extension.
 
-Unlike traditional @code{PIC 9} clauses where the size in bytes depends on the number of decimal digits, 
+Unlike traditional @code{PIC 9} clauses where the size in bytes depends on the number of decimal digits,
 @code{PIC X} combined with @code{COMP-X} allows for direct control over the field's physical memory footprint.
 This is particularly useful when interfacing with system routines (such as CBL_* calls) or with other programming languages.
 
