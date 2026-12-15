@@ -2049,27 +2049,18 @@ The effects of @code{NEXT GROUP} will be in addition to any line spacing defined
 @newsubsection{OCCURS}
 @diagram{OCCURS Clause,DD-OCCURS-1,DD-OCCURS-1,None}
 This syntax is valid in the following sections:
-@code{FILE}, @code{WORKING-STORAGE}, @code{LOCAL-STORAGE}, @code{LINKAGE}, @code{REPORT}, @code{SCREEN} but UNBOUNDED is ONLY for @code{LINKAGE}.
+@code{FILE}, @code{WORKING-STORAGE}, @code{LOCAL-STORAGE}, @code{LINKAGE}, @code{REPORT}, @code{SCREEN} but @code{UNBOUNDED} is ONLY for @code{LINKAGE}.
 
 The @code{OCCURS} clause is used to create a data structure called a table, where entries in that structure repeat multiple times.
+Other programming languages refer to this sort of structure as an 'array'.
 @enumerate
 @item
-The reserved words @code{BY} (INDEXED), @code{IS}, @code{KEY}, @code{ON} and @code{TIMES} are optional and may be omitted.  The presence or absence of these words has no effect upon the program.
+The reserved words @code{BY} (of @code{INDEXED}), @code{IS}, @code{KEY}, @code{ON} and @code{TIMES} are optional and may be omitted.  
+The presence or absence of these words has no effect upon the program.
 
 @item
-The reserved word @code{UNBOUNDED} can be used to specify an unbounded table (a table with an unbounded maximum number of occurrences), and can be referenced anywhere that a table can be referenced.
+Format 1 @code{OCCURS n TIMES}.
 
-@item
-An unbounded group is a group that contains at least one unbounded table. It can be specified ONLY in the Linkage Section, and must be of type alphanumeric or national.
-
-@item
-You can reference unbounded groups in COBOL syntax anywhere that an alphanumeric or national group can be referenced, with the following exceptions:
-
-You cannot specify unbounded groups as a BY CONTENT argument in a CALL statement.
-You cannot specify unbounded groups as data-name-2 on the Procedure Division RETURNING phrase.
-You cannot specify unbounded groups as arguments to intrinsic functions, except as an argument to the LENGTH intrinsic function.
-
-@item
 The value of @var{integer-2} specifies how many entries will be allocated in the table.
 
 @item
@@ -2123,8 +2114,9 @@ C(3)   @r{character #3 of} GRP(3)
 @end example
 
 @item
-The optional
-@syntaxidx{DEPENDING ON} clause can be added to an @code{OCCURS} to create a variable-length table.  In such cases, the value of @var{integer-1} specifies what the minimum number of entries in the table will be while @var{integer-2} specifies the maximum.  Such tables will be allocated out to the maximum size specified as @var{integer-2}.  At execution time the value of @var{identifier-1} will determine how many of the table elements are accessible.
+Format 2 @code{OCCURS DEPENDING ON}.
+
+The optional @syntaxidx{DEPENDING ON} clause can be added to an @code{OCCURS} to create a variable-length table.  In such cases, the value of @var{integer-1} specifies what the minimum number of entries in the table will be while @var{integer-2} specifies the maximum.  Such tables will be allocated out to the maximum size specified as @var{integer-2}.  At execution time the value of @var{identifier-1} will determine how many of the table elements are accessible.
 
 @item
 See the documentation of the @syntaxref{SEARCH} (Serial and Binary) and @syntaxref{SORT} statements for explanations of the
@@ -2136,12 +2128,134 @@ The COBOL standard says that the @code{OCCURS} clause cannot be specified in a d
 GnuCOBOL supports, as a extension available in several compilers, the @code{OCCURS} clause at levels 01 and 77. Depending on -std, this may be downgraded to a warning or be without a diagnostic. Example, -std=ibm-strict and -std=cobol2002.
 
 @item
-Format 4 OCCURS (SCREEN SECTION).
+Format 3 @code{OCCURS UNBOUNDED}.
 
-Have that as pending: the compiler supports that, but the runtime does not handle it yet.
+The reserved word @code{UNBOUNDED} can be used to specify an unbounded table (a table with an unbounded maximum number of occurrences), 
+and can be referenced anywhere that a table can be referenced.
+This is a GnuCOBOL extension.
+
+An unbounded group is a group that contains at least one unbounded table. 
+It can be specified ONLY in the Linkage Section, and must be of type alphanumeric or national.
+
+You can reference unbounded groups in COBOL syntax anywhere that an alphanumeric or national group can be referenced, with the following exceptions:
+
+You cannot specify unbounded groups as a @code{BY CONTENT} argument in a @code{CALL} statement.
+
+You cannot specify unbounded groups as data-name-2 on the Procedure Division @code{RETURNING} phrase.
+
+You cannot specify unbounded groups as arguments to intrinsic functions, except as an argument to the @code{LENGTH} intrinsic function.
+
+The use of the UNBOUNDED clause is best illustrated with some examples:
+
+@smallexample
+
+        >>SOURCE FREE
+identification division.
+program-id. TESTUNBOUNDED1.
+*> POPULATE AN USA AN UNBOUNDED TABLE  
+environment division.
+configuration section.
+repository.  function all intrinsic.
+data division.
+working-storage section.
+01 n   pic 9(03).
+01 p   usage pointer.
+linkage section.
+*> unbounded tables need to be in linkage
+01 a-table.
+   03 rows occurs      unbounded times depending on n.
+*> 03 rows occurs 0 to unbounded times depending on n. *> works the same 
+	 05 col1       pic x.
+	 05 filler     pic x value '-'.
+	 05 col2       pic xxx.
+	 05 filler     pic x value ':'.
+	 05 col3       pic x(16).
+procedure division.
+	*> 123 is just an arbitrary limit
+	display "How many entries you want (1-123)? " with no advancing
+	accept n
+	display space
+	if n < 1 or > 123 then move 1 to n end-if
+	*> show the user requested table length
+	display n " entries gives " length(a-table) " table bytes" end-display
+	allocate function length(a-table) characters initialized to all '?' returning p
+	set address of a-table to p
+	*> Show the first record as question marks
+	display rows(1)
+	*> Show the last record with some data
+	initialize rows(n) with filler all to value then to default
+	move "A"         to col1(n)
+	move "BCD"       to col2(n)
+	move "Some data" to col3(n)
+	display rows(n)
+	accept omitted
+	goback.
+
+
+        >>SOURCE FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TESTUNBOUNDED2.  
+*> POPULATE AN UNBOUNDED TABLE AND RESIZE THE TABLE
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 wOldElements   PIC 9(4) COMP.
+01 wNewElements   PIC 9(4) COMP.
+01 wOld-Byte      PIC 9(8) COMP.
+01 wNew-Byte      PIC 9(8) COMP.
+01 wPointer-Current      USAGE POINTER VALUE NULL.
+01 wPointer-Temp         USAGE POINTER VALUE NULL.
+01 w-Idx                 PIC 9(4).
+LINKAGE SECTION.
+01 LK-TAB.
+    05 LK-ELE OCCURS 1 TO UNBOUNDED DEPENDING ON wNewElements.
+        10 LK-ID        PIC 9(4).
+        10 LK-TEXT      PIC X(20).
+01 LK-AREA-RAW          PIC X(1000000).
+PROCEDURE DIVISION.
+*> --- 1: Initial allocation 3 elements ---
+    MOVE 3 TO wNewElements
+    COMPUTE wNew-Byte = wNewElements * FUNCTION LENGTH(LK-ELE(1))
+    ALLOCATE wNew-Byte CHARACTERS INITIALIZED RETURNING wPointer-Current
+    SET ADDRESS OF LK-TAB TO wPointer-Current
+    PERFORM VARYING w-Idx FROM 1 BY 1 UNTIL w-Idx > 3
+        MOVE w-Idx TO LK-ID(w-Idx)
+        STRING "Initial " w-Idx DELIMITED BY SIZE INTO LK-TEXT(w-Idx)
+    END-PERFORM
+*> --- 2: Change table size to 6 elements ---
+    MOVE wNewElements TO wOldElements
+    MOVE wNew-Byte    TO wOld-Byte
+    MOVE 6 TO wNewElements
+    COMPUTE wNew-Byte = wNewElements * FUNCTION LENGTH(LK-ELE(1))
+*> a. Allocate new bigger area on a temp pointer
+    ALLOCATE wNew-Byte CHARACTERS INITIALIZED RETURNING wPointer-Temp
+*> b. Copy old data to the new area using reference modification
+    SET ADDRESS OF LK-AREA-RAW TO wPointer-Temp
+    MOVE LK-TAB(1:wOld-Byte) TO LK-AREA-RAW(1:wOld-Byte)
+*> c. free old memory and update pointers
+    FREE wPointer-Current
+    MOVE wPointer-Temp TO wPointer-Current
+    SET ADDRESS OF LK-TAB  TO wPointer-Current
+    SET ADDRESS OF LK-AREA-RAW TO NULL
+*> d. load new elements (from 4 to 6)
+    PERFORM VARYING w-Idx FROM 4 BY 1 UNTIL w-Idx > 6
+        MOVE w-Idx TO LK-ID(w-Idx)
+        STRING "Added " w-Idx DELIMITED BY SIZE INTO LK-TEXT(w-Idx)
+    END-PERFORM
+*> --- 3: Display to verify ---
+    PERFORM VARYING w-Idx FROM 1 BY 1 UNTIL w-Idx > wNewElements
+        DISPLAY LK-ID(w-Idx) " -> " LK-TEXT(w-Idx)
+    END-PERFORM
+*> Final clear
+    FREE wPointer-Current
+    ACCEPT OMITTED
+    STOP RUN.
+	
+@end smallexample
 
 @item
-The following points apply to an @code{OCCURS} used in the report section:
+Format 4 @code{OCCURS (REPORT SECTION)}.
+
+The following points apply to an @code{OCCURS} used in the @code{REPORT SECTION}:
 @enumerate A
 @item
 The optional
@@ -2172,6 +2286,13 @@ And then using @code{STEP} and @code{VARYING}:
 10 COL 7  OCCURS 4 TIMES STEP 10 VARYING QTR FROM 1 BY 1
           PIC $(7)9.99 SOURCE SALES(QTR).
 @end example
+
+@item
+Format 5 @code{OCCURS (SCREEN SECTION)}.
+
+Have that as pending: the compiler supports that, but the runtime does not handle it yet.
+
+
 @end enumerate
 @end enumerate
 
@@ -2681,7 +2802,7 @@ The @code{REVERSE-VIDEO} attribute swaps the specified or implied @syntaxref{FOR
 @comment *********************************************************************
 @comment ** 6.9.35 SAME AS                                                  **
 @comment *********************************************************************
-@page
+@comment @page
 @newsubsection{SAME AS}
 @diagram{SAME-AS Clause,DD-SAME-AS,DD-SAME-AS,None}
 The syntax is valid in the following sections: @code{FILE}, @code{WORKING-STORAGE}, @code{LOCAL}, @code{LINKAGE}
@@ -2696,25 +2817,29 @@ Data-name-1 shall not be subscripted.
 @item
 A data description entry that specifies the SAME AS clause shall not be immediately followed by a subordinate data description entry or level 88 entry.
 @item
-Neither the description of data-name-1 nor the description of any data items subordinate to the subject of the entry shall directly or indirectly contain a SAME AS clause that references the subject of the entry or any group item to which this entry is subordinate.
+Neither the description of data-name-1 nor the description of any data items subordinate to the subject of the entry shall 
+directly or indirectly contain a @code{SAME AS} clause that references the subject of the entry or any group item to which this entry is subordinate.
 @item
-The description of data-name-1, including its subordinate data items, shall not contain a TYPE clause that references the record to which this entry is subordinate.
+The description of data-name-1, including its subordinate data items, shall not contain a @code{TYPE} clause that references the record 
+to which this entry is subordinate.
 @item
-The description of data-name-1 shall not contain an OCCURS clause. However, items subordinate to data-name-1 may contain OCCURS clauses.
+The description of data-name-1 shall not contain an @code{OCCURS} clause. However, items subordinate to data-name-1 may contain @code{OCCURS} clauses.
 @item
 Data-name-1 shall reference an elementary item or a level 1 group item described in the file, working-storage, local-storage, or linkage section.
 @item
 If the subject of the entry is a level 77 item, data-name-1 shall reference an elementary item.
 @item
-A group item to which the subject of the entry is subordinate shall not contain a GROUP-USAGE, SIGN, or USAGE clause.
+A group item to which the subject of the entry is subordinate shall not contain a @code{GROUP-USAGE, SIGN, or USAGE} clause.
 @item
-The effect of the SAME AS clause is as though the data description identified by data-name-1 had been coded in place of the SAME AS clause, excluding the level number, name, and the EXTERNAL, GLOBAL, REDEFINES clauses specified for data-name-1; level numbers of subordinate items may be adjusted as described in general rule 2.
+The effect of the @code{SAME AS} clause is as though the data description identified by data-name-1 had been coded in place of the @code{SAME AS} clause,
+ excluding the level number, name, and the @code{EXTERNAL, GLOBAL, REDEFINES} clauses specified for data-name-1; level numbers of subordinate items may be adjusted as described in general rule 2.
 @item
 If data-name-1 describes a group item:
 @item
 the subject of the entry is a group whose subordinate elements have the same names, descriptions, and hierarchy as the subordinate elements of data-name-1, the level numbers of items subordinate to that group are adjusted, if necessary, to preserve the hierarchy of data-name-1, level numbers in the resulting hierarchy may exceed 49.
 
 @smallexample
+
        IDENTIFICATION   DIVISION.
        PROGRAM-ID.      prog.
        DATA             DIVISION.
@@ -2746,8 +2871,7 @@ the subject of the entry is a group whose subordinate elements have the same nam
 @page
 @newsubsection{SECURE}
 @diagram{SECURE Attribute,DD-SECURE,DD-SECURE,None}
-This syntax is valid in the following sections:
-@code{SCREEN}
+This syntax is valid in the following sections: @code{SCREEN}
 
 The @code{SECURE} clause will cause all data entered into the field to appear on the screen as asterisks.
 
@@ -2851,11 +2975,11 @@ The @code{ROUNDED} option comes into play should the number of digits to the rig
 @diagram{SPECIAL-NAMES Clause,DD-SPECIAL-NAMES-DD-Info,DD-SPECIAL-NAMES-DD-Info,None}
 This syntax is valid in the following sections: @code{FILE}, @code{WORKING-STORAGE}, @code{LOCAL-STORAGE}, @code{LINKAGE}
 
-The SPECIAL-NAMES clause allows you to identify commonly used Special-Names items directly in the Data Division. Sample of use:
+The @code{SPECIAL-NAMES} clause allows you to identify commonly used Special-Names items directly in the Data Division.
 @enumerate
 @item
 The reserved word @code{IS} is optional and may be omitted.  The presence or absence of this word has no effect upon the program.
-Next an example of usage.
+Next an example of use.
 
 @example
 
@@ -2991,41 +3115,40 @@ The @syntaxref{FROM}, @code{TO}, @syntaxref{USING} and @syntaxref{VALUE} clauses
 @page
 @newsubsection{TYPE}
 @diagram{TYPE Clause,DD-TYPE,DD-TYPE,None}
-The syntax is valid in all other sections than:
-@code{REPORT}
+As format 1. The syntax is valid in all other sections than: @code{REPORT}
 
-As format 1
 @enumerate
 @item
-The TYPE clause indicates that the data description of the subject of the entry is specified by a user-defined data type.
+The @code{TYPE} clause indicates that the data description of the subject of the entry is specified by a user-defined data type.
 @item
-The user defined data type is defined using the TYPEDEF clause, which is described in TYPEDEF clause @syntaxref{TYPEDEF}.
+The user defined data type is defined using the @code{TYPEDEF} clause, which is described in @code{TYPEDEF} clause @syntaxref{TYPEDEF}.
 @item
-The following general rules apply: If type-name-1 (defined using the TYPEDEF clause) describes a group item, then the subject of the TYPE clause is a group item whose subordinate elements have the same names, descriptions, and hierarchies as the subordinate elements of type-name-1.
+The following general rules apply: If type-name-1 (defined using the @code{TYPEDEF} clause) describes a group item, then the subject of the @code{TYPE} clause is a group item whose subordinate elements have the same names, descriptions, and hierarchies as the subordinate elements of type-name-1.
 @item
-Since the subject of the TYPE clause may have a level number as high as 49 and type-name-1 may be a group item with 49 levels, the number of levels of this hierarchy may exceed 49. In fact, since descriptions of type names may reference other type names, there is no limit to the number of levels in this hierarchy.
+Since the subject of the @code{TYPE} clause may have a level number as high as 49 and type-name-1 may be a group item with 49 levels, the number of levels of this hierarchy may exceed 49. In fact, since descriptions of type names may reference other type names, there is no limit to the number of levels in this hierarchy.
 @item
-If a VALUE clause is specified in the data description of the subject of the TYPE clause, any VALUE clause specified in the description of type-name-1 is ignored for this entry.
+If a @code{VALUE} clause is specified in the data description of the subject of the @code{TYPE} clause, any @code{VALUE} clause specified in the description of type-name-1 is ignored for this entry.
 @item
 The scoping rules for type names are similar to the scoping rules for data names.
 @item
-Reference modification is not allowed for an elementary item that is the subject of a TYPE clause.
+Reference modification is not allowed for an elementary item that is the subject of a @code{TYPE} clause.
 @item
-The description of type-name-1, including its subordinate data items, cannot contain a TYPE clause that references the record to which the subject of the TYPE clause (that references type-name-1), is subordinate.
+The description of type-name-1, including its subordinate data items, cannot contain a @code{TYPE} clause that references the record to which the subject of the @code{TYPE} clause (that references type-name-1), is subordinate.
 @item
-For example, A is a group item defined using the TYPEDEF clause. B is also a group item defined using the TYPEDEF clause, but which also includes a subordinate item of TYPE A. This being the case, the type definition for A cannot include items of TYPE B.
+For example, A is a group item defined using the @code{TYPEDEF} clause. B is also a group item defined using the @code{TYPEDEF} clause, but which also includes a subordinate item of @code{TYPE} A. 
+This being the case, the type definition for A cannot include items of @code{TYPE} B.
 @item
-The subject of a TYPE clause cannot be renamed in whole, or in part and cannot be redefined explicitly or implicitly.
+The subject of a @code{TYPE} clause cannot be renamed in whole, or in part and cannot be redefined explicitly or implicitly.
 @item
-If the subject of a TYPE clause is subordinate to a group item, the data description of the group item cannot contain the USAGE clause.
+If the subject of a @code{TYPE} clause is subordinate to a group item, the data description of the group item cannot contain the @code{USAGE} clause.
 @item
-The TYPE clause cannot occur in a data description entry with the BLANK WHEN ZERO, FORMAT, JUSTIFIED, PICTURE, REDEFINES, RENAMES, SIGN, SYNCHRONIZED, or USAGE clause.
+The @code{TYPE} clause cannot occur in a data description entry with the @code{BLANK WHEN ZERO, FORMAT, JUSTIFIED, PICTURE, REDEFINES, RENAMES, SIGN, SYNCHRONIZED, or USAGE} clause.
 @item
-The TYPE clause can be specified in a data description entry with the EXTERNAL, GLOBAL, OCCURS, TYPEDEF, and VALUE clauses.
+The @code{TYPE} clause can be specified in a data description entry with the @code{EXTERNAL, GLOBAL, OCCURS, TYPEDEF, and VALUE} clauses.
 @item
 The essential characteristics of a type, which is identified by its type-name, are the relative positions and lengths of the elementary items defined in the type declaration, and the BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses specified for each of these elementary items.
 @item
-The TYPE clause shall not be specified in the same data description entry with any clauses except BASED, CLASS, CONSTANT RECORD, DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, PRESENT WHEN, PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING.
+The @code{TYPE} clause shall not be specified in the same data description entry with any clauses except @code{BASED, CLASS, CONSTANT RECORD, DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, PRESENT WHEN, PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING}.
 
 @item
 Figure 1. Example Showing How TYPEDEF and TYPE Clauses Can Be Used
@@ -3127,6 +3250,7 @@ Figure 2. Example Showing How TYPEDEF and TYPE Clauses Can Be Used
     01 BOOK-002-COUNT  TYPE ARTI-COUNTER-T.
     01 CLOTHES-COUNT   TYPE ARTI-COUNTER-T.
     01 BOOK-COUNT      TYPE ARTI-COUNTER-T.
+	
 @end smallexample
 @end enumerate
 As Format 2. This syntax is valid in the following sections: @code{REPORT}
@@ -3155,35 +3279,43 @@ The various report groups that constitute a report may be defined in any order.
 @page
 @newsubsection{TYPEDEF}
 @diagram{TYPEDEF Clause,DD-TYPEDEF,DD-TYPEDEF,None}
-This syntax is valid in the following sections FILE, WORKING-STORAGE, LOCAL-STORAGE and LINKAGE
+This syntax is valid in the following sections @code{FILE, WORKING-STORAGE, LOCAL-STORAGE and LINKAGE}
 @enumerate
 @item
-The TYPEDEF clause identifies a type declaration which creates a user defined data type and is used to apply this user defined data type to the description of a data item.
+The @code{TYPEDEF} clause identifies a type declaration which creates a user defined data type and is used to apply this user defined data type to the description of a data item.
 
 @item
-The TYPEDEF clause specifies that the data description entry is a type declaration.
+The @code{TYPEDEF} clause specifies that the data description entry is a type declaration.
 @item
-The TYPEDEF clause can only be specified for level 01 entries, which can also be group items, and for which the data-name format of the entry name clause is specified. If the TYPEDEF clause is specified for a data description, then that same data description must include a data-name, that is, it must not be specified with either an implicit or explicit FILLER clause.
+The @code{TYPEDEF} clause can only be specified for level 01 entries, which can also be group items, and for which the data-name format of the entry name clause is specified. If the TYPEDEF clause is specified for a data description, then that same data description must include a data-name, that is, it must not be specified with either an implicit or explicit FILLER clause.
 @item
 If a group item is specified, all subordinate items of the group become part of the type declaration.
 @item
 No storage is allocated for a type declaration.
 @item
-These type definitions act like templates that can then be used to define new data items using the TYPE clause or that can subsequently be referenced in a USAGE clause.
+These type definitions act like templates that can then be used to define new data items using the @code{TYPE} clause 
+or that can subsequently be referenced in a @code{USAGE} clause.
 @item
-The new data item acquires all the characteristics of the user-defined data type. If the user defined data type is a group item, then the new data item has subordinate elements of the same name, description, and hierarchy as those belonging to the user defined data type.
+The new data item acquires all the characteristics of the user-defined data type. 
+If the user defined data type is a group item, then the new data item has subordinate elements of the same name, description, and hierarchy 
+as those belonging to the user defined data type.
 @item
-All of the other data description clauses, if they are specified, are assumed by any data item that is defined using the user defined data type (within the TYPE or USAGE clause).
+All of the other data description clauses, if they are specified, are assumed by any data item that is defined using the user defined data type 
+(within the @code{TYPE} or @code{USAGE} clause).
 @item
-The following clauses cannot be specified along with TYPEDEF: EXTERNAL, GLOBAL, LIKE, OCCURS, REDEFINES.
+The following clauses cannot be specified along with @code{TYPEDEF}: @code{EXTERNAL, GLOBAL, LIKE, OCCURS, REDEFINES}.
 @item
-If the TYPEDEF clause is specified for a group item, then subordinate items can be specified with OCCURS or REDEFINES clauses. TYPEDEF cannot be used with complex OCCURS DEPENDING ON. This means that you cannot specify an OCCURS DEPENDING ON clause within a table that is part of a TYPEDEF.
+If the @code{TYPEDEF} clause is specified for a group item, then subordinate items can be specified with OCCURS or REDEFINES clauses. 
+@code{TYPEDEF} cannot be used with complex @code{OCCURS DEPENDING ON}. This means that you cannot specify an @code{OCCURS DEPENDING ON} clause 
+within a table that is part of a @code{TYPEDEF}.
 @item
-The VALUE clause cannot be specified either in the data descriptions specifying the TYPEDEF clause or in any subordinate item except for condition-names (88 level entries) within the TYPEDEF structure.
+The @code{VALUE} clause cannot be specified either in the data descriptions specifying the @code{TYPEDEF} clause 
+or in any subordinate item except for condition-names (88 level entries) within the @code{TYPEDEF} structure.
 @item
-The TYPE clause can be specified in the same data description entry as the TYPEDEF clause but the description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that directly or indirectly references this type definition.
+The @code{TYPE} clause can be specified in the same data description entry as the @code{TYPEDEF} clause but the description of the subject of the entry, 
+including its subordinate items, shall not contain a TYPE clause that directly or indirectly references this type definition.
 @item
-In FILE SECTION, a data description entry declared at level number 1 that includes a TYPEDEF clause is not a record description entry.
+In @code{FILE SECTION}, a data description entry declared at level number 1 that includes a @code{TYPEDEF} clause is not a record description entry.
 @end enumerate
 @comment *********************************************************************
 @comment ** 6.9.45 UNDERLINE                                                **
@@ -3286,7 +3418,7 @@ TABLE 1 - Continued
 |~~~~~~~~~~~~~~        | Max picture is 9(38)           |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-4                | same as COMP                   |machine   |         |       |
-|COMPUTATIONAL-4       | (is always Big Endian)         |independnt|         |       |
+|COMPUTATIONAL-4       | (COMP-4 is always Big Endian)  |independnt|         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-5                | [S]9(1)  to [S]9(4)  2bytes    | Native   |if PIC 9 | Yes   |
 |COMPUTATIONAL-5       | 0 to 65535 or -32768 to +32676 | Binary   |contains | PIC 9 |
@@ -3476,27 +3608,32 @@ If a number is stored in binary format, it can be used in computations directly.
 You can use @code{USAGE COMPUTATIONAL} or @code{USAGE COMP} or @code{BINARY} to change the storage format from character/text to binary format.
 
 @item
-@code{USAGE COMPUTATIONAL, COMP}.
+@code{USAGE COMP}.
 
-@code{COMPUTATIONAL} is one of the most powerful and performance-critical data types in COBOL, representing numeric values in the computer's native binary format rather than the traditional decimal representations that COBOL is known for.
+@code{COMP or COMPUTATIONAL} is one of the most powerful and performance-critical data types in COBOL, representing numeric values in the computer's native binary format rather than the traditional decimal representations that COBOL is known for.
 This data type provides significant advantages in terms of storage efficiency, computational speed, and memory utilization, making it indispensable for high-performance applications, system programming, and scenarios where processing millions of records requires optimal resource usage.
 
 @code{COMPUTATIONAL} or @code{COMP} is the only generic binary @code{USAGE} defined by the ISO COBOL standard.
 But the standard does not mandate how the data should be stored; it leaves it up to the compiler implementer.
-This created the need to also define some other @code{USAGE}, example: @code{COMP-1}, @code{COMP-2}, @code{COMP-3}, @code{COMP-4}, @code{COMP-5}, @code{COMP-6}.
+In the original ANSI COBOL standards, @code{COMP} (short for @code{COMPUTATIONAL}) was defined very loosely.
+It simply meant "a format efficient for calculation". Hardware vendors implemented @code{USAGE COMP} differently to suit their own CPUs.
+This created the need to also define some other @code{USAGE}, example: 
+@code{COMP-1}, @code{COMP-2}, @code{COMP-3}, @code{COMP-4}, @code{COMP-5}, @code{COMP-6}, @code{COMP-X}, @code{COMP-N}.
 
 By COBOL standard, this @code{USAGE COMP} is an implementation depedent form.
 Usually one of the fastest native forms, but not that safe when transferring data between machines, even those compiled with the same version of GnuCOBOL, as it depends on hardware platform.
 
 @item
-Endianness or Byte Order.
+Byte Order or Endianness.
 
 There are two possible Byte Orders in which bytes can be stored in memory.
 
 Either you store byte containing the most significant byte (MSB) as the leftmost byte (named Big Endian) or at the rightmost byte (named Little Endian).
 
-IBM mainframe processors use Big Endian and Intel machines use Little Endian format to store numbers in memory.
 Big Endian machine store MSB in lower address in memory and Little Endian machine stores MSB in higher address in memory.
+
+IBM mainframe processors use Big Endian and Intel machines use Little Endian format to store numbers in memory.
+
 
 Example:
 To store the 4-byte hexadecimal number 0x12345678:
@@ -3536,7 +3673,9 @@ It is used by Intel (x86), AMD, and most modern desktops, laptops and embedded M
 
 BE vs LE becomes critical for example, in the following cases:
 A) Networking TCP/IP: the internet uses Big Endian. Without proper byte conversion, data sent from a Little Endian system will be misinterpreted;
+
 B) Binary File Sharing: Opening a binary file created on a Big Endian system on a Little Endian machine can corrupt values unless handled correctly;
+
 C) Low-Level Programming: In C, assembly, or embedded systems, incorrect assumptions about byte order lead to subtle and dangerous bugs.
 
 Without defined endianness, a computer trying to read data created by another might interpret the bytes in reverse order,
@@ -3544,12 +3683,8 @@ leading to completely wrong numerical values or corrupted files.
 This is particularly critical in network communication between different types of machines, where one may be Little Endian (e.g., PC)
 and the other Big Endian (e.g., network server).
 
-@item
-@code{USAGE COMP}.
+@code{USAGE COMP} for IBM is Big Endian. By default, GnuCOBOL stores @code{COMP} and @code{BINARY} data in Big Endian order.
 
-In the original ANSI COBOL standards, @code{COMP} (short for @code{COMPUTATIONAL}) was defined very loosely.
-It simply meant "a format efficient for calculation". Hardware vendors implemented @code{USAGE COMP} differently to suit their own CPUs.
-IBM is Big Endian. By default, GnuCOBOL stores @code{COMP} and @code{BINARY} data in Big Endian order.
 
 @item
 @code{USAGE COMP-4}.
@@ -3611,49 +3746,44 @@ in HEX notation:
 @end verbatim
 
 @item
-GnuCOBOL related COMPILER OPTIONS.
+GnuCOBOL related COMPILER and CONFIGURATION OPTIONS.
 
 @code{COMP-5} always represents Native binary, so BE or LE will be depending upon the platform you use.
+
 Compiler flag determines whether plain @code{COMP} was @code{COMP-4} or @code{COMP-5} (native).
 The TRUNC(BIN) compiler option causes all binary data items (@code{USAGE BINARY}, @code{COMP}, @code{COMP-4}) to be handled as if they were declared @code{USAGE COMP-5}.
 This kind of compiler option will be available across all ANSI compliant platforms which support COBOL.
-
--fbinary-byteorder=<value> binary byte order, may be one of: native, big-endian applies only to BINARY, COMP, and COMP-4 items.
-
--fbinary-size=<value> binary byte size - defines the allocated bytes according to PIC, may be one of: 2-4-8, 1-2-4-8, 1--8
-
--fno-trunc = Do not truncate binary fields according to PICTURE and allow numeric field overflow; non-ANSI behaviour
-
--fbinary-truncate = numeric truncation according to ANSI
-
-
+@sp 1
 Compiler dialect configuration options:
 
--fbinary-byteorder=<value> binary byte order, may be one of: native, big-endian ex: -fbinary-byteorder=big-endian
+a. @code{-fbinary-byteorder=<value>} binary byte order, may be one of: native, big-endian ex: -fbinary-byteorder=big-endian
+
 The -fbinary-byteorder=big-endian compile option works for @code{BINARY}, @code{COMP}, and @code{COMP-4} items, but not for @code{COMP-5} items.
 
 @code{COMP-5} data items are always stored in native format (Big or Little Endian).
 
-@code{COMP-5} is subject to external high order truncation when displayed by PICTURE and during PICTURE based MOVE instructions.
-The compiler option -fno-trunc can modify this behaviour and may display fields wider than the PICTURE.
+@code{COMP-5} is subject to external high order truncation when displayed by @code{PICTURE} and during @code{PICTURE} based @code{MOVE} instructions.
+The compiler option -fno-trunc can modify this behaviour and may display fields wider than the @code{PICTURE}.
 
+b. @code{-fbinary-size=<value>} binary byte size - defines the allocated bytes according to @code{PICTURE}, may be one of: 2-4-8, 1-2-4-8, 1--8
+
+c. @code{-fno-trunc} = Do not truncate binary fields according to @code{PICTURE} and allow numeric field overflow; non-ANSI behaviour
+
+d. @code{-fbinary-truncate} = numeric truncation according to ANSI
 
 Compiler Configuration from config/default.conf.
-
-
 @verbatim
+
 # Numeric truncation according to ANSI
 binary-truncate:  yes
-@end verbatim
-
-Compiler Configuration File
-@verbatim
 binary-size: 1-2-4-8
+
 @end verbatim
 
 A compile time test, using the Compiler Directive Facility is available with a predefined ENDIAN symbol.
 It will hold BIG or LITTLE at compile time.
 @verbatim
+
 >>IF ENDIAN = "BIG"
    big endian code
 >>END-IF
@@ -3757,14 +3887,15 @@ If you attempt to store a negative number into a packed decimal field that has n
 @item
 @code{USAGE COMP-1, COMP-2}.
 
-COMPUTATIONAL-1 (COMP-1) and COMPUTATIONAL-2 (COMP-2) store binary floating-point numbers by mapping
-to C's float and double IEEE 754 single and double-precision values on modern systems.
+@code{COMPUTATIONAL-1 or COMP-1} and @code{COMPUTATIONAL-2 or COMP-2} store binary floating-point numbers by mapping
+to C's 'FLOAT' and 'DOUBLE' IEEE 754 single and double precision values on modern systems.
 
-Best fit: Scientific, engineering, and statistical math where huge or tiny scales matter more than exact decimal digits.
+Use them for scientific, engineering, and statistical math where huge or tiny scales matter more than exact decimal digits.
 
-Skip them for money: Values like 0.10 and 0.20 are repeating fractions in binary, so totals drift; use fixed-point PIC fields (COMP-3, COMP-5, etc.) instead.
-Define scientific constants as COMP-1 (6–7 significant digits) or COMP-2 (15–17 significant digits) with scientific-notation VALUE literals
-skipping COMP-1 whenever an exponent falls outside +/- 38. Some samples:
+Do not use them for money. Values like 0.10 and 0.20 are repeating fractions in binary, 
+so totals drift; use fixed-point fields (@code{COMP-3} , @code{COMP-5}, etc.) instead.
+Define scientific constants as @code{COMP-1} (6–7 significant digits) or @code{COMP-2} (15–17 significant digits) with scientific-notation @code{VALUE} literals
+skipping @code{COMP-1} whenever an exponent falls outside +/- 38. Some samples:
 @smallexample
 
 *> Fits comfortably in COMP-1 (precision is the trade-off)
@@ -3798,19 +3929,19 @@ MOVE ENERGY TO S-DISPLAY, DISPLAY "Energy: " S-DISPLAY " (Joules)"
 @item
 @code{USAGE COMP-X}.
 
-The byte size of a field is determined by the number of decimal digits specified in the PICTURE clause.
-A @code{USAGE COMP-X} field occupies 2 bytes and its range remains 0–9999, not 0–65535.
-With @code{PIC 9(5) COMP} the size immediately jumps to 4 bytes;
+The byte size of a field is determined by the number of decimal digits (number of 9s) specified in the @code{PICTURE} clause.
+A @code{PIC 9(4) COMP} field occupies 2 bytes and its range remains 0–9999, not 0–65535.
+With @code{PIC 9(5) COMP} the size immediately jumps from 2 to 4 bytes;
 
 The @code{PIC X(n) COMP-X} clause (short for @code{COMPUTATIONAL-X}) defines an unsigned binary integer numeric field,
 with its size in 'n' bytes exactly equal to the number of X's specified.
 
-@code{PIC X} can be misleading: @code{PIC X(2) COMP-X }is a number, not text.
+@code{PIC X} can be misleading: @code{PIC X(2) COMP-X }is a number, not text !
 
-This is not standard ISO COBOL; it is a  Micro Focus / GnuCOBOL dialect-specific extension.
+This is not standard ISO COBOL; it is a  Micro Focus / GnuCOBOL dialect extension.
 
-Unlike traditional @code{PIC 9} clauses where the size in bytes depends on the number of decimal digits, @code{PIC X} combined with @code{COMP-X}COMP-X
-allows for direct control over the field's physical memory footprint.
+Unlike traditional @code{PIC 9} clauses where the size in bytes depends on the number of decimal digits, 
+@code{PIC X} combined with @code{COMP-X} allows for direct control over the field's physical memory footprint.
 This is particularly useful when interfacing with system routines (such as CBL_* calls) or with other programming languages.
 
 Despite the use of the X character in the @code{PICTURE} clause, the compiler treats the field entirely as an unsigned binary integer.
@@ -3823,7 +3954,7 @@ Byte Order (Endianness): @code{COMP-X} data always uses the Big-Endian format (t
 On Little-Endian platforms (e.g., x86/Intel architectures), the runtime automatically handles the necessary conversions during calculations,
 ensuring the format remains portable across different systems.
 
-The value is not truncate@code{SIZE ERROR}d based on decimal digits (as can occur with standard COMP under the TRUNC directive);
+The value is not truncated based on decimal digits (as can occur with standard @code{COMP} under the TRUNC directive);
 instead, it utilizes the full binary capacity of the allocated bytes.
 A @code{SIZE ERROR} condition occurs only if the result exceeds the maximum value that can be contained within the allocated bytes.
 
@@ -3831,7 +3962,7 @@ With @code{COMP-X} the @code{PIC} stops expressing "how many decimal digits" and
 @code{PIC X(n) COMP-X} (the most idiomatic form): exactly n bytes, unsigned integer from 0 to (2**{8n} - 1).
 
 You can perform arithmetic with it, but it should not be treated as an alphanumeric string.
-The most important detail about @code{COMP-X} is that it does not behave like a @code{PIC X} field, even though its PICTURE clause uses 'X':
+The most important detail about @code{COMP-X} is that it does not behave like a @code{PIC X} field, even though its @code{PICTURE} clause uses 'X':
 it is an unsigned binary integer whose size is defined in bytes.
 
 @code{MOVE} follows numeric rules, not textual ones: executing @code{MOVE 1 TO WS-X}(where @code{WS-X}) is defined as @code{PIC X(2) COMP-X} stores the value 1 (X"0001"),
@@ -3849,19 +3980,19 @@ a @code{REDEFINES} clause between a @code{PIC X} field and a @code{PIC X(1) COMP
 01 ONE-BYTE REDEFINES ONE-CHAR PIC X(1) COMP-X. *> ONE-BYTE is 65 in ASCII
 
 @end smallexample
-Bitwise operations: in GnuCOBOL, these work effectively via the @code{CBL_AND, CBL_OR, CBL_XOR, and CBL_NOT} routines—inherited from the Microfocus ecosystem.
+Bitwise operations: in GnuCOBOL, these work effectively via the @code{CBL_AND, CBL_OR, CBL_XOR, and CBL_NOT} routines inherited from the Microfocus ecosystem.
 Avoid using it for monetary amounts or direct @code{DISPLAY} output: for financial values ​​and decimal rounding, stick to @code{COMP-3}.
 
 @smallexample
 
 Byte Bit Declaration                      Max Value        Hexadecimal
-1	 8	 PIC X(1) COMP-X                        255               0xFF
-2	 16	 PIC X(2) COMP-X                     65.535             0xFFFF
-3	 24	 PIC X(3) COMP-X                 16.777.215           0xFFFFFF
-4	 32	 PIC X(4) COMP-X              4.294.967.295         0xFFFFFFFF
-5	 40	 PIC X(5) COMP-X          1.099.511.627.775       0xFFFFFFFFFF
-6	 48	 PIC X(6) COMP-X        281.474.976.710.655     0xFFFFFFFFFFFF
-7	 56	 PIC X(7) COMP-X     72.057.594.037.927.935   0xFFFFFFFFFFFFFF
+1    8   PIC X(1) COMP-X                        255               0xFF
+2    16  PIC X(2) COMP-X                     65.535             0xFFFF
+3    24  PIC X(3) COMP-X                 16.777.215           0xFFFFFF
+4    32  PIC X(4) COMP-X              4.294.967.295         0xFFFFFFFF
+5    40  PIC X(5) COMP-X          1.099.511.627.775       0xFFFFFFFFFF
+6    48  PIC X(6) COMP-X        281.474.976.710.655     0xFFFFFFFFFFFF
+7    56  PIC X(7) COMP-X     72.057.594.037.927.935   0xFFFFFFFFFFFFFF
 8    64  PIC X(8) COMP-X 18.446.744.073.709.551.615 0xFFFFFFFFFFFFFFFF
 
 @end smallexample
@@ -3874,7 +4005,7 @@ it is a two’s complement binary integer with a width defined in bytes (using @
 
 @code{COMP-X}: an unsigned binary integer with a fixed byte size.
 
-@code{COMP-N}: a signed binary integer with a fixed byte size making it suitable for C types such as @code{int}).
+@code{COMP-N}: a signed binary integer with a fixed byte size (suitable for C types such as @code{int}).
 
 "N" stands for "numeric" or "native" reflecting the same concept of bypassing the decimal limitations of a @code{PICTURE} clause,
 while still allowing for negative numbers.
@@ -3902,6 +4033,7 @@ GnuCOBOL stores @code{FLOAT-DECIMAL-16} and @code{FLOAT-DECIMAL-34} data items u
 
 @item
 @code{USAGE FLOAT}.
+
 The @code{USAGE} specifications @code{FLOAT-LONG} and @code{FLOAT-SHORT} use the IEEE 754 @i{Binary64} and @i{Binary32} formats, respectively.  These are binary encodings of real decimal numbers, and as such cannot represent every possible value between the minimum and maximum values in the range for those usages.  Wikipedia has an excellent article on the Binary64 and Binary32 encoding schemes --- just search on @i{Binary32} or @i{Binary64}.
 
 GnuCOBOL stores @code{FLOAT-LONG} and @code{FLOAT-SHORT} data items using either Big-Endian or Little-Endian form, whichever is native to the system.
@@ -3989,10 +4121,10 @@ H1 01000000
 
 
 @item
-@t{USAGE IS type-name-1}@*@t{~~~~~   }
+@code{USAGE type-name-1}.
 
-This USAGE clause indicates that the data description of the subject of the entry is specified by a user-defined data type.
-The user-defined data type is defined using the TYPEDEF clause, which is described in @code{TYPEDEF} clause.
+This @code{USAGE} clause indicates that the data description of the subject of the entry is specified by a user-defined data type.
+The user-defined data type is defined using the @code{TYPEDEF} clause.
 
 @smallexample
 
@@ -4001,7 +4133,7 @@ Example 1:
 01 struct-1     TYPEDEF.
     05  part-1  pic x(20).
     05  part-2  pic x(10).
-01 USHORT       pic 9(04) comp-5 typedef.
+01 USHORT       pic 9(04) comp-5 TYPEDEF.
 01  a.
     05  b       USAGE struct-1.
     05  x       USAGE USHORT.
@@ -4027,14 +4159,14 @@ Example 2:
       05 FILLER            PIC 9999.
       05 DETAIL-NO         USAGE DETAIL-NO-T.
 
-   01  MESSAGE-TEXT-2T     IS TYPEDEF.
+   01 MESSAGE-TEXT-2T      IS TYPEDEF.
      02 MAIN-FILE-NAME     USAGE MAIN-FILE-NAME-T.
      02 FILLER REDEFINES MAIN-FILE-NAME.
          05 FILLER         PIC 9999.
      02 MAIN-FILE-NAME-2   USAGE MAIN-FILE-NAME-2T.
      02 FILLER             USAGE MAIN-FILE-NAME-T.
 
-   01  MESSAGE-TEXT-2 EXTERNAL USAGE MESSAGE-TEXT-2T.
+   01 MESSAGE-TEXT-2 EXTERNAL  USAGE MESSAGE-TEXT-2T.
    77 OUTPUT-NAME              USAGE DETAIL-NO-T GLOBAL.
    01 Z-MESSAGE-T2             USAGE MAIN-FILE-NAME-2T.
    01 Z-MESSAGE-T3.
@@ -4066,6 +4198,15 @@ Example 3:
        COPY SERVERFIELDS.
    01 T-A                      USAGE W102-TYPE.
    01 T-N                      USAGE W102-TYPE.
+
+Example 4:
+
+   01  TIPO-IMPORTO    IS TYPEDEF PIC S9(7)V99 COMP-3.
+
+   01  VAR-STANDARD    TYPE TIPO-IMPORTO.
+   01  VAR-USAGE       USAGE TIPO-IMPORTO.
+   01  VAR-NO-USAGE    TIPO-IMPORTO.
+
 @end smallexample
 
 @end enumerate
