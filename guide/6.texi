@@ -2040,6 +2040,26 @@ The @code{NEXT GROUP} option cannot be specified in either a @code{REPORT HEADIN
 
 @item
 The effects of @code{NEXT GROUP} will be in addition to any line spacing defined by the next-presented group's @code{LINE NUMBER} clause.
+
+@item
+Below are some examples of usage.
+
+@smallexample
+
+01  DEPT-HEAD TYPE CONTROL HEADING PRR-DEPARTMENT-NUMBER NEXT GROUP + 1.
+    02  LINE PLUS 1.
+        03  COLUMN 01   PIC X(18) VALUE 'DEPARTMENT NUMBER:'.
+        03  COLUMN 21   PIC 9(02) SOURCE PRR-DEPARTMENT-NUMBER.
+        03  COLUMN 24   PIC X(15) SOURCE DE-NAME (DE-IX).
+...
+01 BRANCH-FOOTING TYPE CONTROL FOOTING TEMP-BRANCH NEXT GROUP NEXT PAGE.
+   03  LINE NUMBER IS PLUS 2.
+       05 COLUMN  69        PIC X(15)    VALUE "Branch Total: ".
+       05 COLUMN 101        PIC S9(9)    SUM TEMP-TX-QTY.
+       05 COLUMN 113        PIC ZZZZZZZ9.99 SUM TEMP-COST.
+	   
+@end smallexample
+
 @end enumerate
 
 @comment *********************************************************************
@@ -2145,14 +2165,14 @@ You cannot specify unbounded groups as data-name-2 on the Procedure Division @co
 
 You cannot specify unbounded groups as arguments to intrinsic functions, except as an argument to the @code{LENGTH} intrinsic function.
 
-The use of the UNBOUNDED clause is best illustrated with some examples:
+The use of the @code{UNBOUNDED} clause is best illustrated with some examples:
 
 @smallexample
 
         >>SOURCE FREE
 identification division.
 program-id. TESTUNBOUNDED1.
-*> POPULATE AN USA AN UNBOUNDED TABLE
+*> POPULATE AND USE AN UNBOUNDED TABLE
 environment division.
 configuration section.
 repository.  function all intrinsic.
@@ -2161,8 +2181,7 @@ working-storage section.
 01 n   pic 9(03).
 01 p   usage pointer.
 linkage section.
-*> unbounded tables need to be in linkage
-01 a-table.
+01 a-table. *> unbounded tables need to be in linkage
    03 rows occurs      unbounded times depending on n.
 *> 03 rows occurs 0 to unbounded times depending on n. *> works the same
 	 05 col1       pic x.
@@ -2180,8 +2199,7 @@ procedure division.
 	display n " entries gives " length(a-table) " table bytes" end-display
 	allocate function length(a-table) characters initialized to all '?' returning p
 	set address of a-table to p
-	*> Show the first record as question marks
-	display rows(1)
+	display rows(1) 	*> Show the first record as question marks
 	*> Show the last record with some data
 	initialize rows(n) with filler all to value then to default
 	move "A"         to col1(n)
@@ -2671,30 +2689,70 @@ LOCALE and SIZE clause are checked but not implemented for GnuCOBOL 3.2
 @page
 @newsubsection{PRESENT WHEN}
 @diagram{PRESENT-WHEN Clause,DD-PRESENT-WHEN,DD-PRESENT-WHEN,None}
-This syntax is valid in the following sections:
-@code{REPORT}
+This syntax is valid in the following sections: @code{REPORT}
 
-This clause names an existing @code{Condition Name} (@pxref{Condition Names}) that will serve as a switch controlling the presentation or suppression of a report group.
+This clause allows you to specify a @code{condition} or an existing @code{Condition Name} (@pxref{Condition Names}), 
+which will act as a switch to control the display or suppression of a report element (a report field, a report line or a report group).
 @enumerate
 @item
-If the specified condition-name has a value of FALSE when a @statementref{GENERATE} causes a report group to be presented, the presentation of that group will be suppressed.
+If the specified condition or condition-name has a value of @code{FALSE} when a @statementref{GENERATE} causes the report element be presented, 
+the presentation of that report element will be suppressed.
 
 @item
-If the condition-name has a value of @code{TRUE}, the group will be presented.
+If the condition or condition-name has a value of @code{TRUE}, the report element will be presented.
 
 @item
-@xref{Condition Names}, for more information.
+Below are some examples of usage.
+
+@smallexample
+01 EMPLOYEE-DETAIL TYPE DETAIL.
+   02 LINE + 1.
+      03 COLUMN 01   PIC X(27) SOURCE PRR-EMPLOYEE-KEY.
+      03 COLUMN 30   PIC X(5) VALUE "Hello"
+                     PRESENT AFTER NEW PRR-EMPLOYEE-KEY OR PAGE.
+      03 COLUMN 30   PIC X(5) VALUE " ''  "
+                     ABSENT AFTER NEW PRR-EMPLOYEE-KEY  OR PAGE.
+      03 COLUMN 50   PIC 9(04).99 SOURCE PRR-GROSS-PAY.
+      03 COLUMN 60   PIC 9(03).99 SOURCE PRR-FICA-WH.
+...
+   02  LINE PLUS 2.
+       03 COLUMN 05   PIC 9(02) SOURCE DE-NUMBER (1).
+       03 COLUMN 08   PIC X(15) SOURCE DE-NAME (1).
+       03 FILLER      PRESENT WHEN DE-GROSS (1) > HI-GROSS.
+          05 COLUMN 30 PIC X(4) VALUE "High".
+       03 COLUMN 38   PIC $$,$$9.99 SOURCE DE-GROSS (1).
+       03 COLUMN 48   PIC ZZ9 SOURCE WPC-PERCENT (1 1).
+...
+01 TRANS-LINE TYPE IS DETAIL.
+   05 LINE NUMBER PLUS 1.
+      10 COLUMN  3  PIC X(20) SOURCE STUDENT-NAME.
+      10 COLUMN 26  PIC 99    SOURCE COURSE-PTS.
+      10 COLUMN 34  PIC X(15) SOURCE CAMPUS.
+      10 COLUMN 51  PIC X(5)  VALUE "Hello" PRESENT AFTER PAGE OR ADVISOR.
+      10 COLUMN 51  PIC X(5)  VALUE '  "  ' ABSENT  AFTER PAGE OR ADVISOR.
+      10 COLUMN 60  PIC X(20) SOURCE ADVISOR GROUP INDICATE.
+...
+01  EMPL-FOOT TYPE CONTROL FOOTING PRR-EMPLOYEE-KEY.
+    02 LINE PLUS 1 PRESENT WHEN SUM-FED-WH > 80.00.
+       03 COLUMN 06 PIC ZZZ9      SOURCE WS-EMPLOYEE-NUMBER.
+       03 COLUMN 14 PIC X(20)     SOURCE WS-EMPLOYEE-NAME.
+       03 COLUMN 38 PIC $$,$$9.99 SUM PRR-GROSS-PAY.
+       03 COLUMN 53 PIC $$$9.99   SUM PRR-FICA-WH.
+       03 COLUMN 66 PIC $$$9.99   SUM PRR-FED-WH.
+
+@end smallexample
 @end enumerate
+
 @comment *********************************************************************
 @comment ** 6.9.30 PROMPT                                                   **
 @comment *********************************************************************
-@comment @page
+@page
 @newsubsection{PROMPT}
 @diagram{PROMPT Clause,DD-PROMPT,DD-PROMPT,None}
 This syntax is valid in the following sections:
 @code{SCREEN}
 
-This clause defines the character that will be used as the fill-character for any input fields on the screen.
+Defines the character that will be used as the fill-character for any input fields on screen.
 @enumerate
 @item
 The reserved word @code{IS} is optional and may be omitted.  The presence or absence of this word has no effect upon the program.
@@ -2710,17 +2768,16 @@ Prompt characters will be automatically transformed into spaces upon input.
 @comment *********************************************************************
 @comment ** 6.9.31 REDEFINES                                                **
 @comment *********************************************************************
-@page
+@comment @page
 @newsubsection{REDEFINES}
 @diagram{REDEFINES Clause,DD-REDEFINES,DD-REDEFINES,None}
 This syntax is valid in the following sections:
 @code{FILE}, @code{WORKING-STORAGE}, @code{LOCAL-STORAGE}, @code{LINKAGE}
 
 The @code{REDEFINES} clause causes the data item in who's definition the @code{REDEFINES} clause is specified (hereafter referred to as the redefines object) to occupy the same physical storage space as @var{identifier-1} (hereafter referred to as the redefines subject).
-@enumerate
-@item
+
 The following rules must all be followed in order to use @code{REDEFINES}:
-@enumerate A
+@enumerate
 @item
 The level number of both the subject and object data items must be the same.
 
@@ -2728,10 +2785,12 @@ The level number of both the subject and object data items must be the same.
 The level numbers of both the subject and object data items cannot be 66, 78 or 88.
 
 @item
-If @i{N} represents the level number of the object, then no other data items with level number @i{N} may be defined between the subject and object data items unless they too are @code{REDEFINES} of the subject.
+If @i{N} represents the level number of the object, then no other data items with level number @i{N} 
+may be defined between the subject and object data items unless they too are @code{REDEFINES} of the subject.
 
 @item
-If @i{N} represents the level number of the object, then no other data items with a level number numerically less than @i{N} may be defined between the subject and object data items.
+If @i{N} represents the level number of the object, 
+then no other data items with a level number numerically less than @i{N} may be defined between subject and object data items.
 
 @item
 The total allocated size of the subject data item must be the same as the total allocated size of the object data item.
@@ -2741,7 +2800,6 @@ No @syntaxref{OCCURS} clause may be part of the definition of either the subject
 
 @item
 No @syntaxref{VALUE} clause may be defined on the object data item, and no data items subordinate to the object data item may have @code{VALUE} clauses, with the exception of level-88 condition names.
-@end enumerate
 @end enumerate
 @comment *********************************************************************
 @comment ** 6.9.32 RENAMES                                                  **
@@ -3358,7 +3416,7 @@ The reserved word @code{IS} is optional and may be omitted.  The presence or abs
 
 
 @item
-The following tables summarize the USAGE specifications available in GnuCOBOL.
+The following tables summarize the @code{USAGE} specifications available in GnuCOBOL.
 @comment page
 @smallexample
 
@@ -3674,6 +3732,7 @@ Address +3     0x12 (MSB)
 It is used by Intel (x86), AMD, and most modern desktops, laptops and embedded MicroController Unit.
 
 BE vs LE becomes critical for example, in the following cases:
+
 A) Networking TCP/IP: the internet uses Big Endian. Without proper byte conversion, data sent from a Little Endian system will be misinterpreted;
 
 B) Binary File Sharing: Opening a binary file created on a Big Endian system on a Little Endian machine can corrupt values unless handled correctly;
@@ -3710,8 +3769,8 @@ This means the value range is determined by the binary field size, not the numbe
 
 @code{COMP-5} can contain values up to the capacity of the native binary representation (2, 4, or 8 bytes)
 rather than being limited to the value implied by the number of 9s in the @code{PICTURE} clause. Useful for interfacing with C or other languages.
-When you move or store numeric data into a @code{COMP-5} item, truncation occurs at the binary field size rather than at the COBOL @code{PICTURE} size limit.
-@code{COMP-5} is thus particularly useful for binary data items that originate in non-COBOL programs where the data might not conform to a COBOL @code{PICTURE} clause.
+When you move or store numeric data into a @code{COMP-5} item, truncation occurs at the binary field size rather than at the @code{PICTURE} size limit.
+@code{COMP-5} is thus particularly useful for binary data items that originate in non-COBOL programs where the data might not conform to a @code{PICTURE} clause.
 
 @code{COMP} or @code{COMP-4} or @code{COMP-5} specifies the storage of half word, full word, or double word (2, 4, and 8 bytes, respectively).
 Even though @code{PIC S9(4) COMP-4} has a signed half-word storage, it limits the values to the range of -9999 through +9999 due to the four decimal places in the @code{PICTURE} clause.
@@ -3890,7 +3949,7 @@ If you attempt to store a negative number into a packed decimal field that has n
 @code{USAGE COMP-1, COMP-2}.
 
 @code{COMPUTATIONAL-1 or COMP-1} and @code{COMPUTATIONAL-2 or COMP-2} store binary floating-point numbers by mapping
-to C's 'FLOAT' and 'DOUBLE' IEEE 754 single and double precision values on modern systems.
+to C's  @code{'FLOAT'} and @code{'DOUBLE'} IEEE 754 single and double precision values on modern systems.
 
 Use them for scientific, engineering, and statistical math where huge or tiny scales matter more than exact decimal digits.
 
@@ -4090,9 +4149,9 @@ Why use @code{USAGE BIT} ? It is primarily used for interoperability with other 
 
 Aare stored as 4 byte binary integers and behave like numbers when used.
 These data items are used to store the handle of a dynamically created object such as a floating window or a graphical control.
-They come in two forms: generic (when you omit the OF phrase), typed when you include the OF phrase.
-You may use HANDLE data items only when explicitly allowed, or as part of a MOVE statement, a CALL statement (as a parameter), or in a Boolean expression.
-The implementation of USAGE HANDLE in GnuCOBOL is currently not of practical use but is needed for a future implementation of the use of graphical "objects"
+They come in two forms: generic (when you omit the @code{OF} phrase), typed when you include the @code{OF} phrase.
+You may use @code{HANDLE} data items only when explicitly allowed, or as part of a @code{MOVE} statement, a @code{CALL} statement (as a parameter), or in a Boolean expression.
+The implementation of @code{USAGE HANDLE} in GnuCOBOL is currently not of practical use but is needed for a future implementation of the use of graphical "objects"
 such as floating windows or graphic controls.
 
 It's main purpose is currently supporting migrations from ACUCOBOL-GT, as it is used in lots of "parsed and internally handled but not yet supported in the runtime" parts.
