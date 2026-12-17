@@ -252,7 +252,10 @@ FD  File1
 @newsubsection{FILE-SECTION-Data-Item}
 @diagram{FILE-SECTION-Data-Item,DD-FS-Data-Item,DD-FS-Data-Item,DD-SYNC-LEFT-RIGHT}
 
-Every sort file description (@code{SD} or @code{FD}) must be followed by at least one 01-level data item, except for file descriptions containing the @code{REPORT IS} clause.  These 01-level data items, in turn, may be broken down into subordinate group and elementary items.  An 01-level data item defined here in the file section is also known as a
+Every sort file description (@code{SD} or @code{FD}) must be followed by at least one 01-level data item, 
+except for file descriptions containing the @code{REPORT IS} clause.  
+These 01-level data items, in turn, may be broken down into subordinate group and elementary items.  
+An 01-level data item defined here in the file section is also known as a
 @define{Record}, even if it is an elementary item, provided that elementary item lacks the
 @syntaxidx{CONSTANT} attribute.
 @enumerate
@@ -485,6 +488,12 @@ You cannot specify unbounded groups as arguments to intrinsic functions, except 
 @page
 @newsection{REPORT SECTION}
 @diagram{REPORT SECTION,DD-REPORT-SECTION,DD-REPORT-SECTION,None}
+
+@comment *********************************************************************
+@comment ** 6.6.1 REPORT Description                                     **
+@comment *********************************************************************
+@comment @page
+@newsubsection{Report-Description}
 @diagram{Report-Description (RD),DD-RS-RD,DD-RS-RD,None}
 
 This section describes the layout of printed reports as well as many of the functional aspects of the generation of reports that will be produced via the Report Writer Control System. It is important to maintain the order of these clauses and ensure that all fields defined or referenced with this section are actually defined in the @code{WORKING-STORAGE SECTION} and not elsewhere.
@@ -494,12 +503,6 @@ The reserved words @code{ARE} and @code{IS} are optional and may be omitted.  Th
 
 @item
 The phrases @code{CONTROL IS} and @code{CONTROLS ARE} are interchangeable, as are the @code{PAGE LIMIT} and @code{PAGE LIMITS} phrases.
-
-@item
-The reserved word @code{LINES} may be abbreviated as @code{LINE}.
-
-@item
-The reserved word @code{COLUMNS} may be abbreviated as @code{COLS}.
 
 @item
 Each report referenced on a @code{REPORT IS} clause (@pxref{File/Sort-Description}) must be described with a report description (@code{RD}).
@@ -651,13 +654,14 @@ References to @code{PAGE-COUNTER} in the procedure division must be qualified wi
 * REPORT SECTION Data Items.
 @end menu
 @comment *********************************************************************
-@comment ** 6.6.1 Report Group Definitions                                  **
+@comment ** 6.6.2 Report Group Definitions                                  **
 @comment *********************************************************************
 @page
 @newsubsection{Report Group Definitions}
 @diagram{Report-Group-Definition,DD-RS-Report-Group,DD-RS-Report-Group,None}
 
-The syntax shown here documents how a report group is defined to a report.  This syntax is valid only in the report section, and only then after an @code{RD}.
+The syntax shown here documents how a report group is defined to a report.  
+This syntax is valid only in the report section, and only then after an @code{RD}.
 @enumerate
 @item
 The reserved words @code{IS}, @code{NUMBER} and @code{ON} are optional and may be omitted.  The presence or absence of these words has no effect upon the program.
@@ -690,7 +694,7 @@ Report group declarations must be followed by at least one @code{@var{REPORT-SEC
 @xref{Data Description Clauses}, for information on the usage of the various data description clauses.
 @end enumerate
 @comment *********************************************************************
-@comment ** 6.6.2 REPORT SECTION Data Items                                 **
+@comment ** 6.6.3 REPORT SECTION Data Items                                 **
 @comment *********************************************************************
 @page
 @newsubsection{REPORT SECTION Data Items}
@@ -1959,7 +1963,8 @@ The column location of a report item will be determined by the @syntaxref{COLUMN
 The value of @var{integer-1} must be 1 or greater.
 
 @item
-The report line number upon which the data item containing this clause along with any subordinate data items will be presented may be stated on an absolute basis (@i{i.e.} @code{LINE 5}) or on a relative basis based upon the previously-displayed line (@i{i.e.} @code{LINE PLUS 1}).
+The report line number upon which the data item containing this clause along with any subordinate data items will be presented 
+may be stated on an absolute basis (@i{i.e.} @code{LINE 5}) or on a relative basis based upon the previously-displayed line (@i{i.e.} @code{LINE PLUS 1}).
 
 @item
 The symbol @samp{+} may be used in lieu of the word @code{PLUS}, if desired; if @samp{+} is used, however, there must be at least one space separating it from @var{integer-1}.  Failure to include this space will cause the @samp{+} to be simply treated as part of @var{integer-1} and will treat the LINE clause as an absolute line specification rather than a relative one.
@@ -1986,7 +1991,7 @@ The screen line number upon which the data item containing this clause along wit
 The symbol @samp{+} may be used in lieu of the word @code{PLUS}, if desired; if @samp{+} is used, however, there must be at least one space separating it from @var{integer-1}.  Failure to include this space will cause the @samp{+} to be simply treated as part of @var{integer-1} and will treat the @code{LINE} clause as an absolute line specification rather than a relative one.
 
 @item
-If a screen data item's description includes the @syntaxref{FROM}, @syntaxref{TO}, @syntaxref{USING} or @syntaxref{VALUE} clause but has no LINE clause, the ``current screen line'' will be assumed.
+If a screen data item's description includes the @syntaxref{FROM}, @syntaxref{TO}, @syntaxref{USING} or @syntaxref{VALUE} clause but has no @code{LINE} clause, the ``current screen line'' will be assumed.
 @end enumerate
 @end enumerate
 
@@ -2016,6 +2021,7 @@ This syntax is valid in the following sections:
 @code{REPORT}
 
 This clause defines any rules for where the next group to be presented on a report will begin, line-wise, with respect to the @i{last} line of the group in which this clause appears.
+The NEXT GROUP clause species the number of blank lines that should follow the end of a report group.
 @enumerate
 @item
 The reserved word @code{IS} is optional and may be omitted.  The presence or absence of this word has no effect upon the program.
@@ -2175,7 +2181,6 @@ program-id. TESTUNBOUNDED1.
 *> POPULATE AND USE AN UNBOUNDED TABLE
 environment division.
 configuration section.
-repository.  function all intrinsic.
 data division.
 working-storage section.
 01 n   pic 9(03).
@@ -2196,7 +2201,7 @@ procedure division.
 	display space
 	if n < 1 or > 123 then move 1 to n end-if
 	*> show the user requested table length
-	display n " entries gives " length(a-table) " table bytes" end-display
+	display n " entries gives " function length(a-table) " table bytes" end-display
 	allocate function length(a-table) characters initialized to all '?' returning p
 	set address of a-table to p
 	display rows(1) 	*> Show the first record as question marks
@@ -2209,12 +2214,10 @@ procedure division.
 	accept omitted
 	goback.
 
-
         >>SOURCE FREE
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TESTUNBOUNDED2.
 *> POPULATE AN UNBOUNDED TABLE AND RESIZE THE TABLE
-
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 wOldElements   PIC 9(4) COMP.
@@ -2717,7 +2720,6 @@ Below are some examples of usage.
       03 COLUMN 30   PIC X(5) VALUE " ''  "
                      ABSENT AFTER NEW PRR-EMPLOYEE-KEY  OR PAGE.
       03 COLUMN 50   PIC 9(04).99 SOURCE PRR-GROSS-PAY.
-      03 COLUMN 60   PIC 9(03).99 SOURCE PRR-FICA-WH.
 ...
    02  LINE PLUS 2.
        03 COLUMN 05   PIC 9(02) SOURCE DE-NUMBER (1).
@@ -2725,13 +2727,10 @@ Below are some examples of usage.
        03 FILLER      PRESENT WHEN DE-GROSS (1) > HI-GROSS.
           05 COLUMN 30 PIC X(4) VALUE "High".
        03 COLUMN 38   PIC $$,$$9.99 SOURCE DE-GROSS (1).
-       03 COLUMN 48   PIC ZZ9 SOURCE WPC-PERCENT (1 1).
 ...
 01 TRANS-LINE TYPE IS DETAIL.
    05 LINE NUMBER PLUS 1.
       10 COLUMN  3  PIC X(20) SOURCE STUDENT-NAME.
-      10 COLUMN 26  PIC 99    SOURCE COURSE-PTS.
-      10 COLUMN 34  PIC X(15) SOURCE CAMPUS.
       10 COLUMN 51  PIC X(5)  VALUE "Hello" PRESENT AFTER PAGE OR ADVISOR.
       10 COLUMN 51  PIC X(5)  VALUE '  "  ' ABSENT  AFTER PAGE OR ADVISOR.
       10 COLUMN 60  PIC X(20) SOURCE ADVISOR GROUP INDICATE.
@@ -2741,9 +2740,6 @@ Below are some examples of usage.
        03 COLUMN 06 PIC ZZZ9      SOURCE WS-EMPLOYEE-NUMBER.
        03 COLUMN 14 PIC X(20)     SOURCE WS-EMPLOYEE-NAME.
        03 COLUMN 38 PIC $$,$$9.99 SUM PRR-GROSS-PAY.
-       03 COLUMN 53 PIC $$$9.99   SUM PRR-FICA-WH.
-       03 COLUMN 66 PIC $$$9.99   SUM PRR-FED-WH.
-
 @end smallexample
 @end enumerate
 
