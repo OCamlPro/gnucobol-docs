@@ -1914,7 +1914,7 @@ MOVE 'ABCDEFGHI' TO A
 @comment *********************************************************************
 @comment ** 6.9.22 LEFTLINE                                                 **
 @comment *********************************************************************
-@page
+@comment @page
 @newsubsection{LEFTLINE}
 @diagram{LEFTLINE Attribute,DD-LEFTLINE,DD-LEFTLINE,None}
 This syntax is valid in the following sections:
@@ -1993,7 +1993,7 @@ If a screen data item's description includes the @syntaxref{FROM}, @syntaxref{TO
 @comment *********************************************************************
 @comment ** 6.9.24 LOWLIGHT                                                 **
 @comment *********************************************************************
-@page
+@comment @page
 @newsubsection{LOWLIGHT}
 @diagram{LOWLIGHT Attribute,DD-LOWLIGHT,DD-LOWLIGHT,None}
 This syntax is valid in the following sections:
@@ -2009,7 +2009,7 @@ This clause, along with @syntaxref{HIGHLIGHT}, are intended to provide a three-l
 @comment *********************************************************************
 @comment ** 6.9.25 NEXT GROUP                                               **
 @comment *********************************************************************
-@comment @page
+@page
 @newsubsection{NEXT GROUP}
 @diagram{NEXT-GROUP Clause,DD-NEXT-GROUP,DD-NEXT-GROUP,None}
 This syntax is valid in the following sections:
@@ -2214,6 +2214,7 @@ procedure division.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TESTUNBOUNDED2.
 *> POPULATE AN UNBOUNDED TABLE AND RESIZE THE TABLE
+
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 wOldElements   PIC 9(4) COMP.
@@ -2229,6 +2230,7 @@ LINKAGE SECTION.
         10 LK-ID        PIC 9(4).
         10 LK-TEXT      PIC X(20).
 01 LK-AREA-RAW          PIC X(1000000).
+
 PROCEDURE DIVISION.
 *> --- 1: Initial allocation 3 elements ---
     MOVE 3 TO wNewElements
@@ -2239,6 +2241,7 @@ PROCEDURE DIVISION.
         MOVE w-Idx TO LK-ID(w-Idx)
         STRING "Initial " w-Idx DELIMITED BY SIZE INTO LK-TEXT(w-Idx)
     END-PERFORM
+	
 *> --- 2: Change table size to 6 elements ---
     MOVE wNewElements TO wOldElements
     MOVE wNew-Byte    TO wOld-Byte
@@ -2263,6 +2266,7 @@ PROCEDURE DIVISION.
     PERFORM VARYING w-Idx FROM 1 BY 1 UNTIL w-Idx > wNewElements
         DISPLAY LK-ID(w-Idx) " -> " LK-TEXT(w-Idx)
     END-PERFORM
+	
 *> Final clear
     FREE wPointer-Current
     ACCEPT OMITTED
