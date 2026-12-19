@@ -21,29 +21,21 @@
 @comment ** 9.1 RWCS Lexicon                                                **
 @comment *********************************************************************
 @newsection{RWCS Lexicon}
-There are a number of terms that describe various aspects of the operation of the Report Writer Control System (RWCS).  Understanding the meanings of these terms is vital to developing an understanding of the subject.
+There are a number of terms that describe various aspects of the operation of the Report Writer Control System (RWCS).  
+Understanding the meanings of these terms is vital to developing an understanding of the subject.
 @table @i
-@item Control Break
-An event that is triggered when a control field on an RWCS-generated report changes value.  It is these events that trigger the generation of control heading and control footing groups.
+@item Report Heading
+A report group that occurs only once in an RWCS-generated report --- as the very first presented report group of the report.  
+These typically serve as an introduction to the report.
 
-@item Control Field
-A field of data being presented within a detail group; as the various detail groups that comprise the report are presented, they are presumed to appear in sorted sequence of the control fields contained within them.  As an example, a department-by-department sales report for a chain of stores would probably be sorted by store number and -- within like store numbers -- be further sorted by department number.  The store number will undoubtedly serve as a control field for the report, allowing control heading groups to be presented before each sequence of detail groups for the same store and control footing groups to be presented after each such sequence.
+@item Report Footing
+A report group that occurs only once in an RWCS-generated report --- as the very last presented report group of the report.  
+These typically serve as a visual indication that the report is finished.
 
-@item Control Footing
-A report group that appears immediately after one or more detail groups of an RWCS-generated report.  Such are produced automatically as a result of a control break.  This type of group typically serves as a summary of the detail group(s) that precede it, as might be the case on a sales report for a chain of stores, where the detail groups documenting sales for each department (one department per detail group) from the same store might be followed by a control footing that provides a summation of the department-by-department sales for that store.
+@item Report Group
+One or more consecutive lines on a report that serve a common informational purpose or function.  
+For example, lines of text that are displayed at the top or bottom of every printed page of a report.
 
-@item Control Heading
-A report group that appears immediately before one or more detail groups of an RWCS-generated report.  Such are produced automatically as a result of a control break.  This type of group typically serves as an introduction to the detail group(s) that follow, as might be the case on a sales report for a chain of stores, where the detail groups documenting sales for each department (one department per detail group) from the same store might be preceded by a control heading that states the full name and location of the store.
-
-@item Detail Group
-A report group that contains the detailed data being presented for the report.
-
-@item Page Footing
-A report group that appears at the bottom of every page of an RWCS-generated report.  Information typically found within such a report group might be:
-@itemize @bullet
-@item The date the report was generated
-@item The current page number of the report
-@end itemize
 @item Page Heading
 A report group that appears at the top of every page of an RWCS-generated report. Information typically found within such a report group might be:
 @itemize @bullet
@@ -52,20 +44,48 @@ A report group that appears at the top of every page of an RWCS-generated report
 @item The current page number of the report
 @item Column headings describing the fields within the detail group(s)
 @end itemize
-@item Report Footing
-A report group that occurs only once in an RWCS-generated report --- as the very last presented report group of the report.  These typically serve as a visual indication that the report is finished.
 
-@item Report Group
-One or more consecutive lines on a report that serve a common informational purpose or function.  For example, lines of text that are displayed at the top or bottom of every printed page of a report.
+@item Page Footing
+A report group that appears at the bottom of every page of an RWCS-generated report.  Information typically found within such a report group might be:
+@itemize @bullet
+@item The date the report was generated
+@item The current page number of the report
+@end itemize
 
-@item Report Heading
-A report group that occurs only once in an RWCS-generated report --- as the very first presented report group of the report.  These typically serve as an introduction to the report.
+@item Control Heading
+A report group that appears immediately before one or more detail groups of an RWCS-generated report.  
+Such are produced automatically as a result of a control break.  This type of group typically serves as an introduction to the detail group(s) that follow, 
+as might be the case on a sales report for a chain of stores, where the detail groups documenting sales for each department 
+(one department per detail group) from the same store might be preceded by a control heading that states the full name and location of the store.
+
+@item Control Field
+A field of data being presented within a detail group; as the various detail groups that comprise the report are presented, 
+they are presumed to appear in sorted sequence of the control fields contained within them.  
+As an example, a department-by-department sales report for a chain of stores would probably be sorted by store number and -- within like store numbers -- 
+be further sorted by department number.  The store number will undoubtedly serve as a control field for the report, 
+allowing control heading groups to be presented before each sequence of detail groups for the same store and control footing groups to be presented after each such sequence.
+
+@item Control Break
+An event that is triggered when a control field on an RWCS-generated report changes value.  
+It is these events that trigger the generation of control heading and control footing groups.
+
+@item Control Footing
+A report group that appears immediately after one or more detail groups of an RWCS-generated report.  
+Such are produced automatically as a result of a control break.  
+This type of group typically serves as a summary of the detail group(s) that precede it, as might be the case on a sales report for a chain of stores, 
+where the detail groups documenting sales for each department (one department per detail group) from the same store might be followed by a control footing 
+that provides a summation of the department-by-department sales for that store.
+
+@item Detail Group
+A report group that contains the detailed data being presented for the report.
+
 @end table
 @comment *********************************************************************
 @comment ** 9.2 The Anatomy of a Report                                     **
 @comment *********************************************************************
 @newsection{The Anatomy of a Report}
-Every report has the same basic structure, as shown here, even though not all reports will have all of the groups shown.  In fact, it is a very unusual report indeed that actually has every one of these groups:
+Every report has the same basic structure, as shown here, even though not all reports will have all of the groups shown.  
+In fact, it is a very unusual report indeed that actually has every one of these groups:
 @itemize @bullet
 @item REPORT HEADING
 @item PAGE HEADING [1]
@@ -80,12 +100,16 @@ Every report has the same basic structure, as shown here, even though not all re
 @item [1] @tab Presented throughout the report, as needed
 @item [2] @tab Repeated, as needed
 @end multitable
-@* These groups will be presented (printed) across however many formatted pages are necessary to hold them.  No single report group will be allowed to cross page boundaries.
+@* These groups will be presented (printed) across however many formatted pages are necessary to hold them.  
+No single report group will be allowed to cross page boundaries.
 
-The management of paging, enforcement of the @i{groups cannot span pages} rule and almost every aspect of report generation are handled entirely by the Report Writer Control System.
+The management of paging, enforcement of the @i{groups cannot span pages} rule and almost every aspect of report generation 
+are handled entirely by the Report Writer Control System.
+
 @comment *********************************************************************
 @comment ** 9.3 The Anatomy of a Report Page                                **
 @comment *********************************************************************
+@page
 @newsection{The Anatomy of a Report Page}
 Each page of a report is divided into as many as five (5) areas, as shown in the following diagram.
 
@@ -109,9 +133,11 @@ Each page of a report is divided into as many as five (5) areas, as shown in the
 @t{ | Bottom-of-page Unusable Area  |}---# Lines: @t{LINES AT BOTTOM} (LINAGE)
 @t{ |_______________________________|}
 @end format
-@* When describing a report via the @syntaxrefalt{RD,REPORT SECTION} clause, the total number of usable lines are specified as the @code{PAGE LIMIT} value; this value is the sum of the number of lines contained in the Heading, Body and Footing Areas.
+@* When describing a report via the @syntaxrefalt{RD,REPORT SECTION} clause, the total number of usable lines are specified as the @code{PAGE LIMIT} value; 
+this value is the sum of the number of lines contained in the Heading, Body and Footing Areas.
 
-The unusable areas of a page (if any) will appear above and below that usable area.  You don't specify the unusable area in the @code{RD}, but rather using a @syntaxrefalt{LINAGE,File/Sort-Description} clause in the @code{FD} of the file the report is ``attached'' to.
+The unusable areas of a page (if any) will appear above and below that usable area.  
+You don't specify the unusable area in the @code{RD}, but rather using a @syntaxrefalt{LINAGE,File/Sort-Description} clause in the @code{FD} of the file the report is ``attached'' to.
 
 The various report groups will be presentable in the various areas of a page, as follows:
 @table @asis
@@ -386,9 +412,11 @@ For the sake of brevity, this document lists the data in three columns.
 @comment ** 9.6.2 Program                                                   **
 @comment *********************************************************************
 @newsubsection{Program}
-Here is the program that will be producing the report.  Pay attention to how the data is sorted and how the control hierarchy (@code{CONTROLS ARE}) relates to the @code{SORT}.
+Here is the program that will be producing the report.  Pay attention to how the data is sorted 
+and how the control hierarchy (@code{CONTROLS ARE}) relates to the @code{SORT}.
 
-@example
+@smallexample
+
 IDENTIFICATION DIVISION.
 PROGRAM-ID. DEMORWCS.
 ENVIRONMENT DIVISION.
@@ -401,40 +429,34 @@ FILE-CONTROL.
     SELECT REPORT-FILE          ASSIGN TO "CPUREPORT.txt"
                                 LINE SEQUENTIAL.
     SELECT SORT-FILE            ASSIGN TO DISK.
+
 DATA DIVISION.
 FILE SECTION.
 FD  CPU-FILE.
 01  CPU-REC                     PIC X(26).
-
 FD  REPORT-FILE
     REPORT IS CPU-Report.
-
 SD  SORT-FILE.
 01  SORT-REC.
     05 F-SR-Score-NUM           PIC 9(5).
     05 F-SR-Vendor-TXT          PIC X(5).
     05 F-SR-Family-TXT          PIC X(7).
     05 F-SR-Model-TXT           PIC X(6).
+	
 WORKING-STORAGE SECTION.
 01  WS-Date                     PIC 9(8).
-
 01  WS-Family-Counters.
     05 WS-FC-AVE                PIC 9(5)V99.
     05 WS-FC-Qty                BINARY-LONG.
     05 WS-FC-Total-NUM          BINARY-LONG.
-
 01  WS-Flags.
     05 WS-F-EOF                 PIC X(1).
-
 01  WS-One-Const                PIC 9 VALUE 1.
-
 01  WS-Overall-Counters.
     05 WS-OC-AVE                PIC 9(5)V99.
     05 WS-OC-Qty                BINARY-LONG.
     05 WS-OC-Total-NUM          BINARY-LONG.
-
 01  WS-Starz                    PIC X(44) VALUE ALL '*'.
-
 01  WS-Vendor-Counters.
     05 WS-VC-AVE                PIC 9(5)V99.
     05 WS-VC-Qty                BINARY-LONG.
@@ -510,6 +532,7 @@ RD  CPU-Report
        10 COL 30                VALUE  'CPUs)'.
 
 PROCEDURE DIVISION.
+
 DECLARATIVES.
 000-End-Family SECTION.
     USE BEFORE REPORTING End-Family.
@@ -518,9 +541,7 @@ DECLARATIVES.
     ELSE
         MOVE 0 TO WS-FC-AVE
     END-IF
-    MOVE 0 TO WS-FC-Qty
-              WS-FC-Total-NUM
-    .
+    MOVE 0 TO WS-FC-Qty WS-FC-Total-NUM.
 000-End-Vendor SECTION.
     USE BEFORE REPORTING End-Vendor.
 1.  IF WS-VC-Qty > 0
@@ -528,9 +549,7 @@ DECLARATIVES.
     ELSE
         MOVE 0 TO WS-VC-AVE
     END-IF
-    MOVE 0 TO WS-VC-Qty
-              WS-VC-Total-NUM
-    .
+    MOVE 0 TO WS-VC-Qty WS-VC-Total-NUM.
 000-End-Overall SECTION.
     USE BEFORE REPORTING End-Overall.
 1.  IF WS-OC-Qty > 0
@@ -538,72 +557,57 @@ DECLARATIVES.
     ELSE
         MOVE 0 TO WS-OC-AVE
     END-IF
-    MOVE 0 TO WS-OC-Qty
-              WS-OC-Total-NUM
-    .
+    MOVE 0 TO WS-OC-Qty WS-OC-Total-NUM.
 END DECLARATIVES.
 
 010-Main SECTION.
 1.  ACCEPT WS-Date FROM DATE YYYYMMDD
     SORT SORT-FILE
-        ASCENDING KEY    F-SR-Vendor-TXT
-                         F-SR-Family-TXT
-        DESCENDING KEY   F-SR-Score-NUM
-        ASCENDING KEY    F-SR-Model-TXT
-        INPUT PROCEDURE  100-Pre-Process-Data
-        OUTPUT PROCEDURE 200-Generate-Report
-    STOP RUN
-    .
+         ASCENDING KEY    F-SR-Vendor-TXT
+                          F-SR-Family-TXT
+         DESCENDING KEY   F-SR-Score-NUM
+         ASCENDING KEY    F-SR-Model-TXT
+         INPUT PROCEDURE  100-Pre-Process-Data
+         OUTPUT PROCEDURE 200-Generate-Report
+    STOP RUN.
+	
 100-Pre-Process-Data SECTION.
 1.  OPEN INPUT CPU-FILE
     PERFORM FOREVER
         READ CPU-FILE
-        AT END
-            EXIT PERFORM
-        END-READ
+        AT END EXIT PERFORM END-READ
         MOVE SPACES TO SORT-REC
         UNSTRING CPU-REC DELIMITED BY ','
-            INTO F-SR-Score-NUM,
-                 F-SR-Vendor-TXT,
-                 F-SR-Family-TXT,
-                 F-SR-Model-TXT
+            INTO F-SR-Score-NUM, F-SR-Vendor-TXT, F-SR-Family-TXT, F-SR-Model-TXT
         RELEASE SORT-REC
     END-PERFORM
-    CLOSE CPU-FILE
-    .
+    CLOSE CPU-FILE.
+	
 200-Generate-Report SECTION.
-1.  INITIALIZE WS-Family-Counters
-               WS-Flags
+1.  INITIALIZE WS-Family-Counters WS-Flags
     OPEN OUTPUT REPORT-FILE
     INITIATE CPU-Report
     RETURN SORT-FILE
-    AT END
-        MOVE 'Y' TO WS-F-EOF
-    END-RETURN
+       AT END MOVE 'Y' TO WS-F-EOF END-RETURN
     PERFORM UNTIL WS-F-EOF = 'Y'
         GENERATE Detail-Line
-        ADD 1              TO WS-FC-Qty
-                              WS-OC-Qty
-                              WS-VC-Qty
-        ADD F-SR-Score-NUM TO WS-FC-Total-NUM
-                              WS-OC-Total-NUM
-                              WS-VC-Total-NUM
+        ADD 1              TO WS-FC-Qty WS-OC-Qty WS-VC-Qty
+        ADD F-SR-Score-NUM TO WS-FC-Total-NUM WS-OC-Total-NUM WS-VC-Total-NUM
         RETURN SORT-FILE
-        AT END
-            MOVE 'Y' TO WS-F-EOF
-        END-RETURN
+            AT END MOVE 'Y' TO WS-F-EOF END-RETURN
     END-PERFORM
     TERMINATE CPU-Report
-    CLOSE REPORT-FILE
-    .
-@end example
+    CLOSE REPORT-FILE.
+	
+@end smallexample
 @comment *********************************************************************
 @comment ** 9.6.3 Generated Report Pages                                    **
 @comment *********************************************************************
 @newsubsection{Generated Report Pages}
-Finally, here's the report the program generates!
+Finally, here's the report the program generates !
 
-@example
+@smallexample
+
 2013/12/24   CPU Benchmark Scores   Page:  1
 ********************************************
 **   All CPU Data From cpubenchmark.net   **
@@ -902,11 +906,9 @@ Core i7 4700EQ  7352
         Ave...  5006.42 (215 CPUs)
 
 
-
-
-
 ____________________________________________
-@end example
+
+@end smallexample
 @comment *********************************************************************
 @comment ** 9.7 Control Hierarchy (Revisited)                               **
 @comment *********************************************************************
@@ -929,7 +931,8 @@ CONTROLS ARE FINAL
 @end example
 @* And then ran the report again.  Here are the first two pages of that new report.  See what happened to the control breaks?
 
-@example
+@smallexample
+
 2013/12/24   CPU Benchmark Scores   Page:  1
 ********************************************
 **   All CPU Data From cpubenchmark.net   **
@@ -1007,7 +1010,7 @@ Family  Model  Benchmark Score (High to Low)
 A8      6600K   4719
 
 ____________________________________________
-@end example
+@end smallexample
 @comment *********************************************************************
 @comment ** 9.8 Turning PHYSICAL Page Formatting Into LOGICAL Formatting    **
 @comment *********************************************************************
@@ -1016,7 +1019,8 @@ You can trick RWCS into using the @code{PAGE LIMIT} values as logical specificat
 
 Simply Change This@dots{}
 
-@example
+@smallexample
+
 01  TYPE IS PAGE HEADING.
     05 LINE NUMBER 1.
        10 COL 1  SOURCE WS-Date PIC 9999/99/99.
@@ -1032,10 +1036,12 @@ Simply Change This@dots{}
        10 COL 43 VALUE '**'.
     05 LINE NUMBER PLUS 1.
        10 COL 1  SOURCE WS-Starz PIC X(44).
-@end example
+	   
+@end smallexample
 @* To This@dots{}
 
-@example
+@smallexample
+
 01  TYPE IS PAGE HEADING.
 @b{    05 LINE NUMBER 1.                          *> NEW}
 @b{       10 COL 1  VALUE X'0C'.                  *> NEW}
@@ -1053,10 +1059,16 @@ Simply Change This@dots{}
        10 COL 43 VALUE '**'.
     05 LINE NUMBER PLUS 1.
        10 COL 1  SOURCE WS-Starz PIC X(44).
-@end example
-@* RWCS will still be counting lines to decide when to close off one page and start a new one, but when a new page is started its page heading will @i{physically} form-feed the printer when the report is printed.  As long as any printer you plan on using supports at least as many physical print lines as what is defined as the @code{PAGE LIMIT} value in whatever paper orientation and font you plan on (or are limited to) printing in, you have now divorced your program from the physical realities of the printer!
+	   
+@end smallexample
+@* RWCS will still be counting lines to decide when to close off one page and start a new one, but when a new page is started its page heading 
+will @i{physically} form-feed the printer when the report is printed.  
+As long as any printer you plan on using supports at least as many physical print lines as what is defined as the @code{PAGE LIMIT} value 
+in whatever paper orientation and font you plan on (or are limited to) printing in, you have now divorced your program from the physical 
+realities of the printer !
 
-Of course, whatever software you are using to deliver the printed document to the printer with, must allow the @sc{ASCII} form-feed character to pass through to the printer.
+Of course, whatever software you are using to deliver the printed document to the printer with, must allow the @sc{ASCII} 
+form-feed character to pass through to the printer.
 @iftex
 @sp 3
 @center ------------------------------------------------------------
