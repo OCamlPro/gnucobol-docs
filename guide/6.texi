@@ -3425,12 +3425,12 @@ TABLE 1
 | USAGE                |  RANGE                         | STORAGE  |NEGATIVE | PIC   |
 |                      |  OF VALUES                     | FORMAT   |ALLOWED? | USED? |
 +----------------------+--------------------------------+----------+---------+-------+
-|[ DISPLAY ]           | Max Picture is 9(38)           |Characters|if PIC   | Yes   |
+|[ DISPLAY ]           | Max Picture is 9(38)           |Characters|if PIC 9 | Yes   |
 |  ~~~~~~~             | or Picture X(2147483646)       |          |cont. 'S'| PIC X |
-|                      |                                |          |         | PIC 9 |
+|                      | Default USAGE if not specified |          |         | PIC 9 |
 +----------------------+--------------------------------+----------+---------+-------+
 | DISPLAY-1            | While syntactically recognized |Characters|         | Yes   |
-| ~~~~~~~~~            | not yet supported by GnuCOBOL  |(DBCS)    |         | PIC N |
+| ~~~~~~~~~            | not yet supported by GnuCOBOL  |(DBCS)    |         | PIC G |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP                  | Defined by the quantity of     |Compatible|if PIC 9 | Yes   |
 |COMPUTATIONAL         | '9's  and the presence/absence |Binary    |contains | PIC 9 |
@@ -3446,16 +3446,16 @@ TABLE 1
 |COMP-1                | Approximately                  | Native   | Yes     | No    |
 |COMPUTATIONAL-1       |   -3.4028235 * 10**38          | IEEE 754 |         |       |
 |FLOAT                 | to 3.4028235 * 10**38          | Binary32 |         |       |
-|~~~~~                 | size = 4 bytes = 32bits:       | Floating |         |       |
-|FLOAT-SHORT           | 1 sign; 8 exponent; 23 mantissa| -point   |         |       |
+|~~~~~                 | Size: 4 bytes = 32bits         | Floating |         |       |
+|FLOAT-SHORT           |(1 sign;8 exponent;23 mantissa) | -point   |         |       |
 |~~~~~~~~~~~           |                                |          |         |       |
 |COMP-9(GCOS)          | 32-bit IEEE Single Precision   |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-2                | Approximately                  | Native   | Yes     | No    |
 |COMPUTATIONAL-2       |   -1.797693134862316 * 10**308 | IEEE 754 |         |       |
 |DOUBLE                | to 1.797693134862316 * 10**308 | Binary64 |         |       |
-|~~~~~~                | size = 8 bytes = 64 bits:      | Floating |         |       |
-|FLOAT-LONG            | 1 sign; 11 exponent;52 mantissa| -point   |         |       |
+|~~~~~~                | Size: 8 bytes = 64 bits        | Floating |         |       |
+|FLOAT-LONG            |(1 sign;11 exponent;52 mantissa)| -point   |         |       |
 |~~~~~~~~~~            |                                |          |         |       |
 |COMP-10,COMP-15(GCOS) | 64-bit IEEE Double Precision   |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
@@ -3486,14 +3486,14 @@ TABLE 1 - Continued
 |                      | [S]9(5)  to [S]9(9)  4bytes    |          |         | but   |
 |                      | 0 to 4,294,967,295 or          |          |         | also  |
 |                      |-2,147,483,648 to +2,147,483,647|machine   |         | PIC X |
-|PIC X(n) COMP-5       |                                |dependent |         |       |
-|allocates exactly n   | [S]9(10) to [S]9(18) 8bytes    |          |         |       |
-|bytes of memory       | 0 to 18,446,744,073,709,551,615|          |         |       |
+|(*) PIC X(n) COMP-5   |                                |dependent |         | (*)   |
+| allocates exactly n  | [S]9(10) to [S]9(18) 8bytes    |          |         |       |
+| bytes of memory      | 0 to 18,446,744,073,709,551,615|          |         |       |
 |(Microfocus and       |or -9,223,372,036,854,775,808 to|          |         |       |
 | Acucobol)            |   +9,223,372,036,854,775,807   |          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
-|COMP-6                | same as COMP-3 but unsigned    | Unsigned | No      | Yes   |
-|COMPUTATIONAL-6       | 2 decimal digit x byte         | Packed   |         | PIC 9 |
+|COMP-6                | Same as COMP-3 but unsigned    | Unsigned | No      | Yes   |
+|COMPUTATIONAL-6       | 2 decimal digit each byte      | Packed   |         | PIC 9 |
 |                      | Max picture is 9(38)           | Decimal  |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |COMP-X                | If used with PIC X, allocates  | Unsigned |if PIC 9 | Yes   |
@@ -3642,8 +3642,9 @@ TABLE 3
 |FUNCTION-POINTER      | While syntactically recognized |    --    | No      | No    |
 |~~~~~~~~~~~~~~~~      | it is not supported by GnuCOBOL|          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
-|NATIONAL              | While syntactically recognized |    --    |   --    | Yes   |
-|~~~~~~~~              | it is not supported by GnuCOBOL|          |         | PIC N |
+|NATIONAL              | Unicode (typically UTF-16)     |    --    |   --    | Yes   |
+|~~~~~~~~              | While syntactically recognized |          |         | PIC N |
+|                      | it is not supported by GnuCOBOL|          |         |       |
 +----------------------+--------------------------------+----------+---------+-------+
 |BIT                   | While syntactically recognized |    --    |   --    | Yes   |
 |~~~                   | it is not supported by GnuCOBOL|          |         | PIC 1 |
@@ -4269,6 +4270,55 @@ Example 4:
    01  VAR-NO-USAGE    TIPO-IMPORTO.
 
 @end smallexample
+
+@item
+@code{USAGE DISPLAY-1 Vs USAGE NATIONAL}.
+
+The main difference between @code{USAGE DISPLAY-1} and @code{NATIONAL} in COBOL lies in the supported character 
+encoding and the compatibility standard used to handle complex scripts and languages.
+Both @code{USAGE} clauses allocate 2 bytes per character, but they address different technological eras and needs:
+@smallexample
+
+Feature	        USAGE DISPLAY-1                        USAGE NATIONAL
+--------------- -------------------------------------  -----------------------------------
+Encoding        DBCS (Double-Byte                      Unicode (typically UTF-16)
+                Character Set, e.g.EBCDIC DBCS)             
+PIC Symbol      G (e.g., PIC G(10))                    N (e.g., PIC N(10))
+Literal Prefix  G"..." (or N"..." old version)         N"..." or NX"..." (hexadecimal)
+COBOL Standard  Legacy IBM extension (pre-Unicode)     Official COBOL 2002 standard and later
+Portability     Tied to specific mainframe/Code Pages  Universal (cross-platform: mainframe, 
+                                                       Linux, Windows, DB2, Java, XML/JSON)
+
+@end smallexample
+
+1. @code{USAGE DISPLAY-1} (Legacy Approach / Local Code Pages)
+
+What it is: Introduced to handle East Asian character sets (Japanese, Chinese, Korean) on IBM mainframe systems before Unicode became widespread.
+
+Limitations: Strictly tied to the system's EBCDIC code page. It does not allow mixing characters from different scripts (e.g., Cyrillic, Arabic, and Japanese) within the same string without complex context-switching (Shift-Out / Shift-In control characters).
+
+2. @code{USAGE NATIONAL} (Modern Approach / Unicode)
+
+What it is: Stores data in UTF-16 format (usually Big-Endian on IBM mainframes). 
+Each character takes 2 bytes (or 4 bytes for supplementary characters like emojis, via surrogate pairs).
+
+Advantages: Supports every language in the world simultaneously within the same variable.
+It is the modern standard for interfacing with relational databases (GRAPHIC or NVARCHAR columns in DB2), XML, JSON, and Java applications.
+Includes powerful intrinsic functions like @code{FUNCTION NATIONAL-OF} and @code{FUNCTION DISPLAY-OF} to easily convert data.
+
+Example
+@smallexample
+
+*> DBCS variable (20 bytes total)
+01 WS-DBCS-TEXT      PIC G(10) USAGE DISPLAY-1.
+
+*> Unicode UTF-16 variable (20 bytes total)
+01 WS-UNICODE-TEXT   PIC N(10) USAGE NATIONAL.
+
+@end smallexample
+
+In short: @code{USAGE NATIONAL} is used almost exclusively for new development and modern integrations, 
+while @code{USAGE DISPLAY-1} remains in legacy programs for backward compatibility with older DBCS files.
 
 @end enumerate
 
