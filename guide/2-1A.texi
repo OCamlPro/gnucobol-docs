@@ -1047,17 +1047,17 @@ A literal formed according to the same rules as for a Alphanumeric Standard Lite
 This is a GnuCOBOL extension.
 The RAW C STRING literals are similar but not completely identical to Z-literals: they keep \ and ? - two symbols that can be relevant to output special sequences,
 including but not limited to "\t" and "\n". If they are seen in any literal, the output during codegen escapes those
--> VALUE "\t" contains this text, while VALUE L"\t" contains 0x09, a tabulator.
+-> @code{VALUE "\t"} contains this text, while @code{VALUE L"\t"} contains 0x09, a tabulator.
 
-The COBOL programmer writes MOVE "\t" TO VAR" - and expects VAR to contain a character "\" and another "t" to be there.
+The COBOL programmer writes @code{MOVE "\t" TO VAR"} - and expects @code{VAR} to contain a character "\" and another "t" to be there.
 But "\" is an escaping character in C, so if cobc would use the C literal "\t" then there would be a single x'09' inside the data.
 To circumvent this, cobc escapes any literals in its intermediate C form to match the COBOL expectation (in this case use a "\\t" C literal).
 
 RAW-C-Strings are passed "nearly unchanged" - they keep their C meaning, so the result would be identical to COBOL's  x'0900';
-nearly because content like MOVE L'"data"' TO VAR is still partially replaced - that's "\"data\"\x00 as a C literal.
+nearly because content like @code{MOVE L'"data"' TO VAR} is still partially replaced - that's "\"data\"\x00 as a C literal.
 The " are still escaped to not break the intermediate C.
 
-We now have this new literal type - L"whatever". We can now pass float BY VALUE. This will NOT escape backslash (and ampersand) in the literal.
+We now have this new literal type - L"whatever". We can now pass float @code{BY VALUE}. This will NOT escape backslash (and ampersand) in the literal.
 
 @example
 
@@ -1067,7 +1067,7 @@ CALL STATIC "printf" USING L"%f\n" BY VALUE VAR.
 
 @end example
 
-Note that VAR should(must) be FLOAT-LONG (aka. DOUBLE) as the arguments to "printf" expect double values.
+Note that VAR should(must) be @code{FLOAT-LONG} (aka. @code{DOUBLE}) as the arguments to @code{"printf"} expect double values.
 
 
 @item
@@ -1139,7 +1139,7 @@ Numeric Floating-point literals.
 
 A floating-point numeric literal is formed from two fixed-point numeric literals separated by the letter 'E' or 'e' without intervening spaces.
 
-It is expressed in the format " mantissa * ( 10**exponent ) ".
+It is expressed in the format @code{ mantissa * ( 10**exponent ) }.
 
 The mantissa part consists of a sign, an integer part, a decimal point and a decimal part.
 
@@ -1205,25 +1205,24 @@ Boolean character shall be '0' or '1', from the computer's coded character set.
 Boolean Hexadecimal Literals using @code{BX"@var{hex character}"}.
 
 Hexadecimal character shall be a hexadecimal digit between '0' and '9' or 'A' to 'F' (or 'a' to 'f').
-Each hexadecimal digit has the following boolean equivalent value: '0' is B”0000”, '1' is B”0001”, '2' is
-B”0010”, '3' is B”0011”, '4' is B”0100”, '5' is B”0101”, '6' is B”0110”, '7' is B”0111”, '8' is B”1000”, '9' is
-B”1001”, 'A' is B”1010”, 'B' is B”1011”, 'C' is B”1100”, 'D' is B”1101”, 'E' is B”1110”, 'F' is B”1111”.
+Each hexadecimal digit has the following boolean equivalent value: '0' is B"0000", '1' is B"0001", '2' is
+B"0010", '3' is B"0011", '4' is B"0100", '5' is B"0101", '6' is B"0110", '7' is B"0111", '8' is B"1000", '9' is
+B"1001", 'A' is B"1010", 'B' is B"1011", 'C' is B"1100", 'D' is B"1101", 'E' is B"1110", 'F' is B"1111".
 
 The value of the literal is the value of an equivalent boolean literal formed by replacing each
-hexadecimal digit by its boolean equivalent value, and replacing the leading BX” separator with the B” separator.
+hexadecimal digit by its boolean equivalent value, and replacing the leading BX" separator with the B" separator.
 @end itemize
 
 @comment *********************************************************************
 @comment ** 2.1.19.4 National Literals                                      **
 @comment *********************************************************************
 @newsubsubsection{National Literals}
-A National literal represents a literal value using the national character set.
-A national nonnumeric literal is a character-string whose value is represented by national characters.
-
+A National literal represents a literal value using the national character set (it is UTF-16 for GnuCOBOL).
+A National nonnumeric literal is a character-string whose value is represented by national characters.
 @itemize @bullet
 
 @item
-National Standard Literals using @code{N"@var{character}"} or @code{NC"@var{character}"}.
+National Standard Literals using @code{N"@var{character}"} (N is standard ISO COBOL) or @code{NC"@var{character}"} (NC is an Old version).
 
 @item
 National Hexadecimal Literals using @code{NX"@var{hex character}"}.
@@ -1250,8 +1249,8 @@ Hexadecimal character shall be a hexadecimal digit between '0' and '9' or 'A' to
 | Null terminated with "Z"      | PIC X(n)  | Z"12xy"      |computer char.set |
 | Null terminated with "z"      | PIC X(n)  | z"12xy"      |computer char.set |
 | Null terminated with "& x"00" | PIC X(n)  | "12xy"& x"00"|computer char.set |
-| Raw C string with "L"         | DOUBLE(?) | L"12xy"      |                  |
-| Raw C string with "l"         | DOUBLE(?) | l"12xy"      |                  |
+| Raw C string with "L"         |           | L"12\nx\tAA" |                  |
+| Raw C string with "l"         |           | l"12\nx\tAA" |                  |
 +-----------------------------------------------------------------------------+
 | NUMERIC LITERALS                                                            |
 +-----------------------------------------------------------------------------+
@@ -1268,13 +1267,13 @@ Hexadecimal character shall be a hexadecimal digit between '0' and '9' or 'A' to
 | Hexadecimal with "BX"         |  PIC 1(8) | BX"1f1A"     | 0..9  A..F  a..f |
 | Hexadecimal with "bx"         |  PIC 1(8) | bx"1F1A"     | 0..9  A..F  a..f |
 +-----------------------------------------------------------------------------+
-| NATIONAL LITERALS                                                           |
+| NATIONAL LITERALS (UTF-16)                                                  |
 +-----------------------------------------------------------------------------+
 | Standard with "N"             |  PIC N(n) | N"12Xy"      | National char.set|
 | Standard with "n"             |  PIC N(n) | n"12XY"      | National char.set|
 | Standard with "NC"            |  PIC N(n) | NC"12XY"     | National char.set|
-| Hexadecimal with "NX"         |  PIC N(n) | NX"0F1a"     | 0..9  A..F  a..f |
-| Hexadecimal with "nx"         |  PIC N(n) | NX"0F1a"     | 0..9  A..F  a..f |
+| Hexadecimal with "NX"         |  PIC N(n) | NX"265E"     | 0..9  A..F  a..f |
+| Hexadecimal with "nx"         |  PIC N(n) | NX"265E"     | 0..9  A..F  a..f |
 +-----------------------------------------------------------------------------+
 
 +-----------------------------------------------------------------------------+
@@ -1289,7 +1288,6 @@ Hexadecimal character shall be a hexadecimal digit between '0' and '9' or 'A' to
 +-----------------------------------------------------------------------------+
 | Octal                         |  PIC ??   | %4567        | 0 to 7           |
 +-----------------------------------------------------------------------------+
-
 @end verbatim
 
 @smallexample
@@ -1310,57 +1308,57 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 display "- ALPHANUMERIC -- PIC X(6) -------------------"
 move "12XY"        to wT-X
-      display '"12XY"   CHAR '   wT-X '   HEX ' HEX-OF(wT-X)  ' STD with Quote'
+display '"12XY"   CHAR '   wT-X '   HEX ' HEX-OF(wT-X)  ' STD with Quote'
 move '12XY'        to wT-X
-      display '''12XY''   CHAR ' wT-X '   HEX ' HEX-OF(wT-X)  ' STD with Apost'
+display '''12XY''   CHAR ' wT-X '   HEX ' HEX-OF(wT-X)  ' STD with Apost'
 move Z'12xy'       to wT-x
-      display 'Z''12xy''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' NULL TRM w/"Z"'
+display 'Z''12xy''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' NULL TRM w/"Z"'
 move z"12xy"       to wT-x
-      display 'z"12xy"  CHAR '   wT-x '   HEX ' HEX-OF(wT-X)  ' NULL TRM w/"z"'
+display 'z"12xy"  CHAR '   wT-x '   HEX ' HEX-OF(wT-X)  ' NULL TRM w/"z"'
 move '12xy'& x'00' to wT-x
-      display '00''12xy'' CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' NULL TRM w/"&x00'
+display '00''12xy'' CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' NULL TRM w/"&x00'
 move L'12xy'       to wT-x
-       display 'L''12xy''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' RAW C STR w/L'
+display 'L''12xy''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' RAW C STR w/L'
 move l'12xy'       to wT-x
-       display 'l''12xy''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' RAW C STR w/l'
+display 'l''12xy''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' RAW C STR w/l'
 *> 4A4B4C = ASCII JKL, DEAD = number 57005
 move X'4A4b4c'     to wT-x
-       display 'X''4A4b4C''CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' HEXADEC with X'
+display 'X''4A4b4C''CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' HEXADEC with X'
 move x'DEAD'       to wT-x
-       display 'x''DEAD''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' HEXADEC with x'
+display 'x''DEAD''  CHAR ' wT-x '   HEX ' HEX-OF(wT-X)  ' HEXADEC with x'
 display "- NUMERIC -------------------------------------"
 move  -1234        to wT-I
-       display 's9(6)    CHAR '   wT-I '      HEX ' HEX-OF(wT-I)  ' Fixed P.Int.'
+display 's9(6)    CHAR '   wT-I '      HEX ' HEX-OF(wT-I)  ' Fixed P.Int.'
 move  -1234.56     to wT-9
-       display 's9(6)V99 CHAR '   wT-9 '   HEX '    HEX-OF(wT-9)  ' Fixed P.dec.'
+display 's9(6)V99 CHAR '   wT-9 '   HEX '    HEX-OF(wT-9)  ' Fixed P.dec.'
 move  +1234.56e+12 to wT-F
-       display 'COMP-1   CHAR '   wT-F '  HEX '     HEX-OF(wT-F)  ' Floating P.pos.'
+display 'COMP-1   CHAR '   wT-F '  HEX '     HEX-OF(wT-F)  ' Floating P.pos.'
 move  -1234.56E-12 to wT-F
-       display 'COMP-1   CHAR '   wT-F ' HEX '      HEX-OF(wT-F)  ' Floating P.neg.'
+display 'COMP-1   CHAR '   wT-F ' HEX '      HEX-OF(wT-F)  ' Floating P.neg.'
 move H'DEAD'       to wT-X
-       display 'H''DEAD''  CHAR ' wT-X '      HEX ' HEX-OF(wT-X)  ' Hexadec num w/H'
+display 'H''DEAD''  CHAR ' wT-X '      HEX ' HEX-OF(wT-X)  ' Hexadec num w/H'
 move h'4a4B4C'     to wT-X
-       display 'h''4a4B4C''CHAR ' wT-X '      HEX ' HEX-OF(wT-X)  ' Hexadec num w/h'
+display 'h''4a4B4C''CHAR ' wT-X '      HEX ' HEX-OF(wT-X)  ' Hexadec num w/h'
 display "- BOOLEAN ------- PIC 1(8) ---------------------"
 move B'0111'  to wT-1
-       display 'B''0111''  CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Std with B'
+display 'B''0111''  CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Std with B'
 move b'0111'  to wT-1
-       display 'b''0111''  CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Std with b'
+display 'b''0111''  CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Std with b'
 move BX'1f1A' to wT-1
-       display 'BX''1f1A'' CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Hexadec with BX'
+display 'BX''1f1A'' CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Hexadec with BX'
 move bx'1F1A' to wT-1
-       display 'bx''1F1A'' CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Hexadec with bx'
+display 'bx''1F1A'' CHAR ' wT-1 ' HEX ' HEX-OF(wT-1)  ' Hexadec with bx'
 display "- NATIONAL ------- PIC N(4) ---------------------"
 move N'2Xy'   to wT-N
-       display 'N''2Xy''   CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Std with N'
+display 'N''2Xy''   CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Std with N'
 move n'12Xy'  to wT-N
-       display 'n''12XY''  CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Std with n'
+display 'n''12XY''  CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Std with n'
 move NC'12XY' to wT-N
-       display 'NC''12XY'' CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Std with NC'
+display 'NC''12XY'' CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Std with NC'
 move NX'0F1a' to wT-N
-       display 'NX''0F1a'' CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Hexadec with NX'
+display 'NX''0F1a'' CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Hexadec with NX'
 move nx'0F1a' to wT-N
-       display 'nx''0F1a'' CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Hexadec with nx'
+display 'nx''0F1a'' CHAR ' wT-N '  HEX ' HEX-OF(wT-N)  ' Hexadec with nx'
 accept omitted
 STOP RUN.
 
@@ -1375,7 +1373,7 @@ z"12xy"  CHAR 12xy     HEX 313278790020 NULL TERM w/z
 L'12xy'  CHAR 12xy     HEX 313278790020 RAW C STR w/ L
 l'12xy'  CHAR 12xy     HEX 313278790020 RAW C STR with l
 X'4A4b4C'CHAR JKL      HEX 4A4B4C202020 HEXADEC w/X
-x'DEAD'  CHAR Ì¡       HEX DEAD20202020 HEXADEC w/x
+x'DEAD'  CHAR          HEX DEAD20202020 HEXADEC w/x
 - NUMERIC -------------------------------------
 s9(6)    CHAR -001234      HEX 303031323374     Fixed P.Int
 s9(6)V99 CHAR -001234.56   HEX 3030313233343576 Fixed P.dec
@@ -1392,8 +1390,8 @@ bx'1F1A' CHAR 00007962 HEX 3030303037393632 Hexadec with bx
 N'2Xy'   CHAR  2 X y    HEX 0032005800792020 Std with N
 n'12XY'  CHAR  1 2 X y  HEX 0031003200580079 Std with n
 NC'12XY' CHAR  1 2 X Y  HEX 0031003200580059 Std with NC
-NX'0F1a' CHAR ☼→        HEX 0F1A202020202020 Hexadec with NX
-nx'0F1a' CHAR ☼→        HEX 0F1A202020202020 Hexadec with nx
+NX'0F1a' CHAR           HEX 0F1A202020202020 Hexadec with NX
+nx'0F1a' CHAR           HEX 0F1A202020202020 Hexadec with nx
 
 @end smallexample
 
@@ -1402,7 +1400,9 @@ nx'0F1a' CHAR ☼→        HEX 0F1A202020202020 Hexadec with nx
 @comment ** 2.1.19.6 Figurative Constants                                   **
 @comment *********************************************************************
 @newsubsubsection{Figurative Constants}
-Figurative constants are reserved words that may be used as literals anywhere the figurative constants value could be interpreted as an arbitrarily long sequence of the characters in question.  When a specific length is required, such as would be the case with an argument to a subprogram, a figurative constant may not be used.  Thus, the following are valid uses of figurative constants:
+Figurative constants are reserved words that may be used as literals anywhere the figurative constants value could be interpreted 
+as an arbitrarily long sequence of the characters in question.  When a specific length is required, such as would be the case with an argument 
+to a subprogram, a figurative constant may not be used.  Thus, the following are valid uses of figurative constants:
 @example
 05 FILLER PIC 9(10) VALUE ZEROS.
    ...
@@ -1427,7 +1427,7 @@ This figurative constant has a value of one or more space characters.
 
 @item @code{[ ALL ] QUOTE|QUOTES}
 This figurative constant has a value of one or more double-quote characters (").   
-Option -fsingle-quote change to single quote (apostrophe) for QUOTE.
+Option -fsingle-quote change to single quote (apostrophe) for @code{QUOTE}.
 
 @item @code{[ ALL ] LOW-VALUE|LOW-VALUES}
 This figurative constant has a value of one or more of whatever character occupies the lowest position in the program's collating sequence as defined in the @syntaxref{OBJECT-COMPUTER} paragraph or --- if no such specification was made --- in whatever default character set the program is using (typically, this is the ASCII character set). 
@@ -1440,8 +1440,9 @@ This figurative constant has a value of one or more of whatever character occupi
 A character comprised entirely of zero-bits (regardless of the programs collating sequence).  
 
 @item @code{ALL literal|constant}
-Repeats the value of literal or constant (a 01 level constant or 78 level) written after ALL.
-A literal or constant written with the ALL literal clause must be: nonnumeric literal, hexadecimal nonnumeric literal, national nonnumeric literal, Boolean literal, or an associated symbolic literal.
+Repeats the value of literal or constant (a 01 level constant or 78 level) written after @code{ALL}.
+A literal or constant written with the @code{ALL} literal clause must be: nonnumeric literal, 
+hexadecimal nonnumeric literal, national nonnumeric literal, Boolean literal, or an associated symbolic literal.
 
 @item @code{[ ALL ] symbolic-character}
 Has one of the following values depending on context: a symbolic-character, a repeats a symbolic-character.
@@ -1459,11 +1460,13 @@ Programmers may create their own figurative constants via the @syntaxrefalt{SYMB
 Comma (@samp{,})
 @idx{, (Punctuation)}
 
-The use of comma character can cause confusion to a COBOL compiler if the @code{DECIMAL POINT IS COMMA} clause is used in the @syntaxref{SPECIAL-NAMES} paragraph, as might be the case in Europe.  The following statement, which calls a subroutine passing it two arguments (the numeric constants 1 and 2):
+The use of comma character can cause confusion to a COBOL compiler if the @code{DECIMAL POINT IS COMMA} clause is used in the @syntaxref{SPECIAL-NAMES} paragraph, 
+as might be the case in Europe.  The following statement, which calls a subroutine passing it two arguments (the numeric constants 1 and 2):
 
 @center @t{CALL "SUBROUTINE" USING 1,2}
 
-Would --- with @code{DECIMAL POINT IS COMMA} in effect --- actually be interpreted as a subroutine call with 1 argument (the non-integer numeric literal whose value is 1 and 2 tenths).  For this reason, it is best to always follow a comma with a space.
+Would --- with @code{DECIMAL POINT IS COMMA} in effect --- actually be interpreted as a subroutine call with 1 argument (the non-integer numeric literal 
+whose value is 1 and 2 tenths).  For this reason, it is best to always follow a comma with a space.
 
 @item
 Period (@samp{.})
@@ -1477,7 +1480,8 @@ Semicolon (@samp{;})
 
 The semicolon symbol can be used as a separator in all cases where the comma, or even a space separator can be used.
 A semi colon can also help to overcome the issue when separating Cobol text elements and has the advantage of not being mis-typed as can the period vs comma problem.
-As in the above example, CALL "SUBROUTINE" USING 1; 2.  Where the semicolon is used instead of the comma but it must be pointed out that the usage for either should really just be a space, i.e., CALL "SUBROUTINE" USING 1 2.
+As in the above example, @code{CALL "SUBROUTINE" USING 1; 2}.  Where the semicolon is used instead of the comma but it must be pointed out 
+that the usage for either should really just be a space, i.e., @code{CALL "SUBROUTINE" USING 1 2}.
 
 Reducing the risk of the problem altogether as the semicolon just acts the same way as the space but in this case as a white space.
 @end enumerate
@@ -1686,37 +1690,167 @@ Here are some examples of how the precedence of operations affects the results o
 @tab Integer and non-integer operands may be freely intermixed
 @end multitable
 
-Of course, arithmetic expression operands may be numeric data items (any USAGE except POINTER or PROGRAM POINTER) as well as numeric literals.
+Of course, arithmetic expression operands may be numeric data items (any @code{USAGE} except @code{POINTER} or @code{PROGRAM POINTER}) as well as numeric literals.
 
-@comment *********************************************************************
+@comment *********************************************************************@code{USAGE}
 @comment ** 2.2.5 Boolean Expression                                        **
 @comment *********************************************************************
 @comment @page
 @newsubsection{Boolean Expressions}
 @diagram{Boolean-Expression, PD-BOOLEAN-EXPRESSIONS, PD-BOOLEAN-EXPRESSIONS, None}
-A boolean operator specifies the type of boolean operation to be performed on one or two operands, for a unary operator, binary operator or shift operator respectively. The following are the boolean operators:
+A boolean operator specifies the type of boolean operation to be performed on one or two operands, for a unary operator, 
+binary operator or shift operator respectively. 
 
-The shift operators existed in other dialects before they were added to the standard:
-@verbatim
-B-SHIFT-L-> B-LEFT + B-SHIFT-R-> B-RIGHT;
-@end verbatim
-which is also supported by GnuCOBOL (if you don't use a strict dialect that does not have these reserved words). They operate on the binary value (no packing/unpacking done).
+The binary operators can be used in expressions (es. @code{IF, EVALUATE}) or in computations (@code{COMPUTE}).
 
-The binary operators can be used in computations or expressions. Both sides can be a numeric item or literal (including the special hex notations;
-@verbatim
+Both sides can be a numeric item or literal (including the special hex notations;
 
 Evaluation of a boolean expression shall proceed as follows:
+@verbatim
 a)  [... parentheses ...]
 b)  The precedence of operations at the same level of inclusiveness, is:
-1st — Negation (B-NOT)
-2nd — Conjunction (B-AND)
-3rd — Exclusive disjunction (B-XOR)
-4th — Inclusive disjunction (B-OR)
+    1st — Negation (B-NOT)
+    2nd — Conjunction (B-AND)
+    3rd — Exclusive disjunction (B-XOR)
+    4th — Inclusive disjunction (B-OR)
 
 @end verbatim
-The precedence of boolean shift operations (B-SHIFT-L, B-SHIFT-R, B-SHIFT-LC and B-SHIFT-RC) is the same as that of the preceding operation, if any. If the boolean shift operation is not preceded by another operation, the precedence of that operation is the same as B-AND.
+The precedence of boolean shift operations (@code{B-SHIFT-L, B-SHIFT-R, B-SHIFT-LC and B-SHIFT-RC}) is the same as that of the preceding operation, if any. 
+If the boolean shift operation is not preceded by another operation, the precedence of that operation is the same as @code{B-AND}.
 
 c) When the sequence of evaluation is not specified by parentheses, the evaluation of operations with the same precedence shall proceed from left to right.
+
+
+The shift operators existed in other dialects (Microfocus) before they were added to the standard:
+@verbatim
+B-SHIFT-L-> B-LEFT 
+B-SHIFT-R-> B-RIGHT;
+@end verbatim
+which is also supported by GnuCOBOL (if you don't use a strict dialect that does not have these reserved words). 
+
+Example of using Boolean operators in conditional expressions and computing:
+
+@smallexample
+
+       >>SOURCE FORMAT IS FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TESTBOOLEAN.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. FUNCTION ALL INTRINSIC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 A pic X comp-x value B'00000101'. *> PIC X COMP-X is a number
+01 B pic X comp-x value B'00000011'. *> PIC X COMP-X is a number
+01 C pic X comp-x.
+
+PROCEDURE DIVISION.
+  display '   a      operator      b          c    '
+  display '--------  ---------- --------   --------'
+  compute c = a B-AND b
+  display BIT-Of(A)  '  B-AND      ' BIT-Of(B) ' = ' BIT-OF(C)
+  compute c = a B-OR b
+  display BIT-Of(A)  '  B-OR       ' BIT-Of(B) ' = ' BIT-OF(C)
+  compute c = a B-XOR b
+  display BIT-Of(A)  '  B-XOR      ' BIT-Of(B) ' = ' BIT-OF(C)
+  compute c =   B-NOT b
+  display '    -   '          '  B-NOT      ' BIT-Of(B) ' = ' BIT-OF(C)
+  display space
+  compute c = a B-SHIFT-L  3
+  display BIT-Of(A)  '  B-SHIFT-L      ' B '   = ' BIT-OF(C)
+  compute c = a B-SHIFT-LC 3
+  display BIT-Of(A)  '  B-SHIFT-LC     ' B '   = ' BIT-OF(C)
+  compute c = a B-SHIFT-R  b
+  display BIT-Of(A)  '  B-SHIFT-R      ' B '   = ' BIT-OF(C)
+  compute c = a B-SHIFT-RC b
+  display BIT-Of(A)  '  B-SHIFT-RC     ' B '   = ' BIT-OF(C)
+  display space
+  *> Other boolean expression
+  compute c = a B-AND b
+  IF (a B-AND b) = c 
+    DISPLAY ' A B-AND B = C ! ' 
+  END-IF 
+  ACCEPT OMITTED
+  STOP RUN.
+  
+outputs:
+  
+   A      operator      B          C
+--------  ---------- --------   --------
+00000101  B-AND      00000011 = 00000001
+00000101  B-OR       00000011 = 00000111
+00000101  B-XOR      00000011 = 00000110
+    -     B-NOT      00000011 = 11111100
+
+00000101  B-SHIFT-L      03   = 00101000
+00000101  B-SHIFT-LC     03   = 00101000
+00000101  B-SHIFT-R      03   = 00000000
+00000101  B-SHIFT-RC     03   = 10100000
+
+ A B-AND B = C !
+ 
+@end smallexample
+
+Example of using Boolean operators for Bit manipulation:
+
+@smallexample
+
+        >>SOURCE FREE
+identification division.
+program-id. bitManipulation.
+data division.
+working-storage section.
+01 dataByteGroup.
+  05 rawChar       pic x(1) value x"00".
+  05 byteValue     redefines rawChar pic 9(2) comp-5.
+01 bitPosition     pic 9(2) comp-5.
+01 bitMask         pic 9(2) comp-5.
+
+procedure division.
+   *> 1. set bit 3 to 1 (0-indexed from right -> 00001000 = 8)
+   move 3 to bitPosition
+   compute bitMask = 1 b-shift-l bitPosition
+   compute byteValue = byteValue b-or bitMask
+   display "after set bit 3   : " function bit-of(rawChar)
+   *> 2. set bit 7 to 1 (10001000 = 136)
+   move 7 to bitPosition
+   compute bitMask = 1 b-shift-l bitPosition
+   compute byteValue = byteValue b-or bitMask
+   display "after set bit 7   : " function bit-of(rawChar)
+   *> 3. test if bit 3 is active
+   move 3 to bitPosition
+   compute bitMask = 1 b-shift-l bitPosition
+   if (byteValue b-and bitMask) not = 0
+	   display "bit 3 is 1"
+   else
+	   display "bit 3 is 0"
+   end-if
+   *> 4. clear bit 3 to 0 (back to 10000000 = 128)
+   compute byteValue = byteValue b-and (b-not bitMask)
+   display "after clear bit 3 : " function bit-of(rawChar)
+   *> 5. toggle bit 0 (becomes 10000001 = 129)
+   move 0 to bitPosition
+   compute bitMask = 1 b-shift-l bitPosition
+   compute byteValue = byteValue b-xor bitMask
+   display "after toggle bit 0: " function bit-of(rawChar)
+   accept omitted
+   stop run.
+
+outputs:
+   
+after set bit 3   : 00001000
+after set bit 7   : 10001000
+bit 3 is 1
+after clear bit 3 : 10000000
+after toggle bit 0: 10000001
+
+@end smallexample
+
+
+See also system routines CBL_AND, CBL_OR, CBL_XOR etc. in this manual.
+Unlike Boolean operators (es.(@code{B-AND}), these routines operate directly on the memory of alphanumeric fields ((@code{PIC X}) 
+of any length (1, 2, 4, or more bytes) and modify the second operand in-place.
+
 
 @comment *********************************************************************
 @comment ** 2.2.6 Conditional Expressions                                   **
