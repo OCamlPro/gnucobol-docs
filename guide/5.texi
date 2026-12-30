@@ -1018,7 +1018,7 @@ Meaning: the statement was successfully executed and no further information is a
 @sp 1
 Code: @code{02 SUCCESS. DUPLICATE KEY.}
 
-Statements: @code{READ, WRITE, REWRITE}
+Statements: @code{READ, READ NEXT, READ PREVIOUS, WRITE, REWRITE, SORT...GIVING, MERGE...GIVING}
 
 Meaning: This file status value applies only to INDEXED files with alternate keys that allow duplicates.
 
@@ -1036,7 +1036,7 @@ one alternate record key for which duplicates are allowed.
 @sp 1
 Code: @code{04 SUCCESS. RECORD LENGTH MISMATCH.}
 
-Statements: @code{READ}
+Statements: @code{READ, SORT...USING, MERGE...USING}
 
 Meaning: A READ statement is successfully executed but the record from the file is shorter than the minimum length  
 or longer than the maximum length of records allowed for that file. The size of the record just read does not agree 
@@ -1045,7 +1045,7 @@ with the size specified in the program FD File Description. The record is trunca
 @sp 1
 Code: @code{05 SUCCESS. OPTIONAL FILE IS NOT PRESENT.}
 
-Statements: @code{OPEN, DELETE FILE}
+Statements: @code{OPEN, SORT...USING, MERGE...USING, DELETE FILE}
 
 Meaning: this condition exists because:
 
@@ -1090,7 +1090,7 @@ or @code{COB_LS_NULLS=TRUE}. See also @code{FILE STATUS 71}.
 @sp 1
 Code: @code{10 END OF FILE.}
 
-Statements @code{READ}
+Statements @code{READ, READ NEXT, READ PREVIOUS}
 
 Meaning: a sequential READ statement is attempted and no next or prior record exists in the file because:
 
@@ -1112,7 +1112,7 @@ Meaning: a sequential READ statement is attempted for a relative file and the nu
 @sp 1
 Code: @code{21 INDEX SEQUENCE ERROR. INVALID KEY.}
 
-Statements: @code{DELETE, WRITE, REWRITE}
+Statements: @code{DELETE, WRITE, REWRITE, SORT...GIVING, MERGE...GIVING}
 
 Meaning: this condition exists because:
 
@@ -1126,7 +1126,7 @@ c. The ascending sequence requirements for successive record key values are viol
 @sp 1
 Code: @code{22 KEY ALREADY EXIST. DUPLICATE KEY.}
 
-Statements: @code{WRITE, REWRITE}
+Statements: @code{WRITE, REWRITE, SORT...GIVING, MERGE...GIVING}
 
 Meaning: this condition exists because an attempt is made either:
 
@@ -1140,7 +1140,7 @@ when the WITH DUPLICATES phrase is not specified for that alternate record key i
 @sp 1
 Code: @code{23 KEY NOT FOUND.}
 
-Statements: @code{READ, DELETE, WRITE, REWRITE, START}
+Statements: @code{READ, DELETE, REWRITE, START}
 
 Meaning: this condition exists because an attempt is made :
 
@@ -1151,7 +1151,7 @@ b. To execute a START or random READ statement on a file described as optional a
 @sp 1
 Code: @code{24 BOUNDARY VIOLATION (on FILE).}
 
-Statements: @code{WRITE, REWRITE, SORT GIVING, MERGE GIVING}
+Statements: @code{WRITE, SORT...GIVING, MERGE...GIVING}
 
 Meaning: this condition is for RELATIVE and INDEXED files only and exists because:
 
@@ -1193,7 +1193,7 @@ c. Incorrect Environment Variable Assignment: The file name mapped via the ASSIG
 @sp 1
 Code: @code{34 BOUNDARY VIOLATION (on DISK).}
 
-Statements: @code{WRITE, REWRITE, SORT GIVING, MERGE GIVING, CLOSE}
+Statements: @code{WRITE, SORT...GIVING, MERGE...GIVING, CLOSE}
 
 Meaning: this condition is only for SEQUENTIAL and LINE SEQUENTIAL. 
 This error typically occurs for an area shortage occurred during statement execution and the following reasons:
@@ -1209,7 +1209,7 @@ The hard drive, partition, or network drive where the program is trying to write
 @sp 1
 Code: @code{35 FILE NOT FOUND.}
 
-Statements: @code{OPEN, SORT}
+Statements: @code{OPEN, SORT...USING, MERGE...USING}
 
 Meaning: an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a file that is not described as optional and the file is not present. The path specified for the OPEN does not exist, or the filename is incorrect.
 
@@ -1218,7 +1218,7 @@ Action: check the associated variable or the literal name in the ASSIGN clause. 
 @sp 1
 Code @code{37 PERMISSION DENIED.}
 
-Statements: @code{OPEN, SORT, DELETE FILE}
+Statements: @code{OPEN, SORT...USING, SORT...GIVING, MERGE...USING, MERGE...GIVING, DELETE FILE}
 
 Meaning: an OPEN statement has been attempted on a file which does not support the open mode specified in the OPEN statement. 
 A permanent error exists because of one of the following reasons:
@@ -1246,7 +1246,7 @@ Meaning: an OPEN statement has been tried for a file for which CLOSE WITH LOCK w
 @sp 1
 Code: @code{39 CONFLICTING FILE ATTRIBUTES.}
 
-Statements: @code{OPEN, DELETE FILE}
+Statements: @code{OPEN, SORT...USING, MERGE...USING, DELETE FILE}
 
 Meaning: the OPEN or DELETE FILE statement is unsuccessful because a conflict has been detected between 
 the file attributes and the attributes specified for that file in the source unit.
@@ -1259,7 +1259,7 @@ Regenerate the file with the correct structure, or update the ORGANIZATION IS an
 @sp 1
 Code: @code{41 FILE IS ALREADY OPENED.}
 
-Statements: @code{OPEN, DELETE FILE}
+Statements: @code{OPEN, SORT...USING, SORT...GIVING, MERGE...USING, MERGE...GIVING, DELETE FILE}
 
 Meaning: an OPEN statement or a DELETE FILE statement  has been tried for a file which is already open.
 
@@ -1283,7 +1283,7 @@ Action: issue a successful READ before invoking a REWRITE or DELETE on the same 
 @sp 1
 Code: @code{44 BOUNDARY VIOLATION (on RECORD) / RECORD SIZE MISMATCH.} 
 
-Statements: @code{WRITE, REWRITE}
+Statements: @code{WRITE, REWRITE, SORT...GIVING}
 
 Meaning: an attempt was made to REWRITE a record to a file and the record was not the same size as the record being replaced. 
 Or an attempt was made to WRITE or REWRITE a record that was larger than the largest or smaller than 
@@ -1418,6 +1418,219 @@ into @code{DECLARATIVES} section (@pxref{DECLARATIVES}), associated with that fi
 
 If the @code{USE AFTER STANDARD EXCEPTION } procedure associated with the file exists 
 and the @code{FILE STATUS} is other than "succeed", the procedure is executed.
+
+@sp 1
+@item
+Sample of use on a @code{MERGE} statement 
+@smallexample
+
+       >>SOURCE FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TESTMERGE1. 
+*> using FILE STATUS - compile: cobc -x -g TESTMERGE1.cob
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+   SELECT inputFileOne ASSIGN TO "data1.dat"
+	   ORGANIZATION IS SEQUENTIAL
+	   FILE STATUS IS wsFsInputOne.
+   SELECT inputFileTwo ASSIGN TO "data2.dat"
+	   ORGANIZATION IS SEQUENTIAL
+	   FILE STATUS IS wsFsInputTwo.
+   SELECT outputIndexedFile ASSIGN TO "mergedOutput.idx"
+	   ORGANIZATION IS INDEXED
+	   ACCESS MODE IS SEQUENTIAL
+	   RECORD KEY IS outPrimaryKey
+	   FILE STATUS IS wsFsOutput.
+   SELECT sortWorkFile ASSIGN TO "sortwork.tmp".
+
+DATA DIVISION.
+FILE SECTION.
+FD  inputFileOne.
+01  recInputOne.
+   05 in1PrimaryKey        PIC X(10).
+   05 in1PayloadData       PIC X(40).
+FD  inputFileTwo.
+01  recInputTwo.
+   05 in2PrimaryKey        PIC X(10).
+   05 in2PayloadData       PIC X(40).
+FD  outputIndexedFile.
+01  recOutputIndexed.
+   05 outPrimaryKey        PIC X(10).
+   05 outPayloadData       PIC X(40).
+SD  sortWorkFile.
+01  recSortWork.
+   05 wrkPrimaryKey        PIC X(10).
+   05 wrkPayloadData       PIC X(40).
+WORKING-STORAGE SECTION.
+01  wsFsInputOne            PIC X(2)  VALUE "00".
+01  wsFsInputTwo            PIC X(2)  VALUE "00".
+01  wsFsOutput              PIC X(2)  VALUE "00".
+01  wsErrorFileName         PIC X(20) VALUE SPACES.
+01  wsCurrentFileStatus     PIC X(2)  VALUE "00".
+01  wsIoErrorFlag           PIC X(1)  VALUE "N".
+   88 isIoError            VALUE "Y".
+
+PROCEDURE DIVISION.
+DECLARATIVES.
+*> SINGLE DECLARATIVE HANDLER FOR ALL INPUT FILES (USING)
+handleAllInputErrors SECTION.
+   USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
+processInputError.
+   SET isIoError TO TRUE
+   EVALUATE TRUE
+	   WHEN wsFsInputOne NOT = "00" AND wsFsInputOne NOT = "10"
+		   MOVE "inputFileOne" TO wsErrorFileName
+		   MOVE wsFsInputOne   TO wsCurrentFileStatus
+	   WHEN wsFsInputTwo NOT = "00" AND wsFsInputTwo NOT = "10"
+		   MOVE "inputFileTwo" TO wsErrorFileName
+		   MOVE wsFsInputTwo   TO wsCurrentFileStatus
+   END-EVALUATE
+   DISPLAY "INPUT ERROR ON: " wsErrorFileName
+   DISPLAY "FILE STATUS: "    wsCurrentFileStatus
+   EVALUATE wsCurrentFileStatus
+	   WHEN "35"  DISPLAY "-> Input file not found on disk."
+	   WHEN "37"  DISPLAY "-> Read permission denied."
+	   WHEN "39"  DISPLAY "-> Record layout/attribute mismatch."
+	   WHEN OTHER DISPLAY "-> Unexpected physical or logical read error."
+   END-EVALUATE.
+*> SINGLE DECLARATIVE HANDLER FOR ALL OUTPUT FILES (GIVING INDEXED)
+handleAllOutputErrors SECTION.
+   USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT.
+processOutputError.
+   SET isIoError TO TRUE
+   DISPLAY "OUTPUT ERROR ON: outputIndexedFile"
+   DISPLAY "FILE STATUS: " wsFsOutput
+   EVALUATE wsFsOutput
+	   WHEN "21"  DISPLAY "-> Sequence error: keys not strictly ascending."
+	   WHEN "22"  DISPLAY "-> Duplicate primary key detected during MERGE."
+	   WHEN "24"  DISPLAY "-> Boundary violation: disk full on indexed file."
+	   WHEN "37"  DISPLAY "-> Write permission denied on output path."
+	   WHEN "39"  DISPLAY "-> Key definition mismatch on existing file."
+	   WHEN "91"  DISPLAY "-> External ISAM/BDB file handler failure."
+	   WHEN OTHER DISPLAY "-> Unexpected indexed write error."
+   END-EVALUATE.
+END DECLARATIVES.
+
+*> MAIN PROGRAM LOGIC
+mainLogic SECTION.
+startProgram.
+   DISPLAY "Starting MERGE into indexed file..."
+   MERGE sortWorkFile
+	   ON ASCENDING KEY wrkPrimaryKey
+	   USING inputFileOne inputFileTwo
+	   GIVING outputIndexedFile
+   IF isIoError
+	   DISPLAY "MERGE aborted due to I/O error."
+	   MOVE 8 TO RETURN-CODE
+   ELSE
+	   DISPLAY "MERGE completed successfully."
+	   MOVE 0 TO RETURN-CODE
+   END-IF
+   STOP RUN.
+
+       >>SOURCE FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TESTMERGE2. 
+*> using FILE STATUS in FUNCTION EXCEPTION STATUS - compile: cobc -x -g TESTMERGE2.cob
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+   SELECT inputFileOne ASSIGN TO "data1.dat"
+	   ORGANIZATION IS SEQUENTIAL.
+   SELECT inputFileTwo ASSIGN TO "data2.dat"
+	   ORGANIZATION IS SEQUENTIAL.
+   SELECT outputIndexedFile ASSIGN TO "mergedOutput.idx"
+	   ORGANIZATION IS INDEXED
+	   ACCESS MODE IS SEQUENTIAL
+	   RECORD KEY IS outPrimaryKey.
+   SELECT sortWorkFile ASSIGN TO "sortwork.tmp".
+
+DATA DIVISION.
+FILE SECTION.
+FD  inputFileOne.
+01  recInputOne.
+   05 in1PrimaryKey        PIC X(10).
+   05 in1PayloadData       PIC X(40).
+FD  inputFileTwo.
+01  recInputTwo.
+   05 in2PrimaryKey        PIC X(10).
+   05 in2PayloadData       PIC X(40).
+FD  outputIndexedFile.
+01  recOutputIndexed.
+   05 outPrimaryKey        PIC X(10).
+   05 outPayloadData       PIC X(40).
+SD  sortWorkFile.
+01  recSortWork.
+   05 wrkPrimaryKey        PIC X(10).
+   05 wrkPayloadData       PIC X(40).
+
+WORKING-STORAGE SECTION.
+01 wsExceptionInfo.
+   05 wsExFileStatus       PIC X(2)  VALUE SPACES.
+   05 wsExFileName         PIC X(30) VALUE SPACES.
+01 wsExceptionLocation     PIC X(80) VALUE SPACES.
+01 wsParsedLocation.
+   05 wsExProgramName      PIC X(30) VALUE SPACES.
+   05 wsExParagraphName    PIC X(30) VALUE SPACES.
+   05 wsExLineNumber       PIC X(10) VALUE SPACES.
+01 wsIoErrorFlag           PIC X(1)  VALUE "N".
+   88 isIoError            VALUE "Y".
+
+PROCEDURE DIVISION.
+DECLARATIVES.
+*> SEPARATE USE PROCEDURES CONVERGING ON COMMON ERROR HANDLER
+handleInputErrors SECTION.
+   USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
+onInputError.
+   PERFORM processFileError.
+handleOutputErrors SECTION.
+   USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT.
+onOutputError.
+   PERFORM processFileError.
+commonErrorHandler SECTION.
+processFileError.
+   SET isIoError TO TRUE
+   MOVE FUNCTION EXCEPTION-FILE     TO wsExceptionInfo
+   MOVE FUNCTION EXCEPTION-LOCATION TO wsExceptionLocation
+   INITIALIZE wsParsedLocation
+   UNSTRING wsExceptionLocation DELIMITED BY "; "
+	   INTO wsExProgramName wsExParagraphName wsExLineNumber END-UNSTRING
+   DISPLAY "I/O ERROR ON FILE: " FUNCTION TRIM(wsExFileName)
+   DISPLAY "FILE STATUS:       " wsExFileStatus
+   DISPLAY "PROGRAM:           " FUNCTION TRIM(wsExProgramName)
+   DISPLAY "PARAGRAPH:         " FUNCTION TRIM(wsExParagraphName)
+   DISPLAY "SOURCE LINE:       " FUNCTION TRIM(wsExLineNumber)
+   EVALUATE wsExFileStatus
+	   WHEN "21"  DISPLAY "-> Sequence error: keys not strictly ascending."
+	   WHEN "22"  DISPLAY "-> Duplicate primary key detected during MERGE."
+	   WHEN "24"  DISPLAY "-> Boundary violation: disk full on indexed file."
+	   WHEN "34"  DISPLAY "-> Boundary violation: disk full on sequential file."
+	   WHEN "35"  DISPLAY "-> File not found on disk."
+	   WHEN "37"  DISPLAY "-> Access/permission denied for open mode."
+	   WHEN "39"  DISPLAY "-> File attributes or key definition mismatch."
+	   WHEN "91"  DISPLAY "-> External ISAM/BDB file handler failure."
+	   WHEN OTHER DISPLAY "-> Unexpected physical or logical I/O error."
+   END-EVALUATE.
+END DECLARATIVES.
+
+mainLogic SECTION.
+startProgram.
+   DISPLAY "Starting MERGE into indexed file..."
+   MERGE sortWorkFile
+	   ON ASCENDING KEY wrkPrimaryKey
+	   USING inputFileOne inputFileTwo
+	   GIVING outputIndexedFile
+   IF isIoError
+	   DISPLAY "MERGE aborted due to I/O error."
+	   MOVE 8 TO RETURN-CODE
+   ELSE
+	   DISPLAY "MERGE completed successfully."
+	   MOVE 0 TO RETURN-CODE
+   END-IF
+   STOP RUN.
+
+@end smallexample
 
 @sp 1
 @item
@@ -1768,7 +1981,7 @@ Line Sequential files are processed using the following statements:
 @comment *********************************************************************
 @comment ** 5.2.1.3 ORGANIZATION RELATIVE                                   **
 @comment *********************************************************************
-@page
+@comment @page
 @newsubsubsection{ORGANIZATION RELATIVE}
 @diagram{ORGANIZATION RELATIVE Clause,ED-SELECT-ORG-REL,ED-SELECT-ORG-REL,None}
 These files are files with an internal organization such that records may be processed in a sequential manner based upon their physical location in the file or in a random manner by allowing records to be read, written or updated by specifying the relative record number in the file.
@@ -1845,7 +2058,7 @@ Relative files are processed using the following statements:
 @comment *********************************************************************
 @comment ** 5.2.1.4 ORGANIZATION INDEXED                                    **
 @comment *********************************************************************
-@page
+@comment @page
 @newsubsubsection{ORGANIZATION INDEXED}
 @diagram{ORGANIZATION INDEXED Clause,ED-SELECT-ORG-IDX,ED-SELECT-ORG-IDX,None}
 Indexed files, like relative files, may have their records processed in either a sequential or random manner.  Unlike relative files, however, the actual location of a record in an indexed file is calculated automatically based upon the value(s) of one or more alphanumeric fields within records of the file.  For example, an indexed file containing product data might use the product identification code as a record key.  This means you may read, write or update the @code{A6G4328}@sup{th} record or the @code{Z8X7723}@sup{th} record directly, based upon the product id value of those records!
